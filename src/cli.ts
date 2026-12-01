@@ -8,10 +8,10 @@
 // Exit codes: 0 ok, 1 usage, 2 config/report, 3 provider, 4 run error, 5 diff found open regressions.
 
 import { join, resolve } from 'node:path';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { loadConfig, lintCriteria, ConfigError, VERSION } from './config.js';
+import { loadConfig, loadSeatsFile, lintCriteria, ConfigError, VERSION } from './config.js';
 import { createOpenRouterClient, OpenRouterError } from './openrouter.js';
 import { createOllamaClient, OllamaError } from './ollama.js';
 import { createRoutedClient, providersInUse } from './providers.js';
@@ -30,11 +30,11 @@ export function usage(): string {
     'ai-playtest -- family-diverse AI playtesting for text games',
     '',
     'Usage:',
-    '  ai-playtest run <config.json> [--label <name>] [--seats <id,id>] [--turns <n>] [--runs <n>] [--serial] [--profile <name>] [--personas <id,id>]',
-    '  ai-playtest report <config.json> --label <name>',
-    '  ai-playtest score <config.json> --label <name>',
-    '  ai-playtest check <config.json>',
-    '  ai-playtest diff <config.json> --base <label> --head <label> [--accept <file>]',
+    '  ai-playtest run <config.json> [--label <name>] [--seats <id,id>] [--seats-file <path>] [--runs-dir <dir>] [--game-cmd <cmd>] [--progress-dir <dir>] [--turns <n>] [--runs <n>] [--serial] [--resume] [--profile <name>] [--personas <id,id>]',
+    '  ai-playtest report <config.json> --label <name> [--runs-dir <dir>]',
+    '  ai-playtest score <config.json> --label <name> [--runs-dir <dir>]',
+    '  ai-playtest check <config.json> [--seats-file <path>] [--runs-dir <dir>] [--game-cmd <cmd>]',
+    '  ai-playtest diff <config.json> --base <label> --head <label> [--accept <file>] [--runs-dir <dir>]',
     '  ai-playtest --help | --version',
     '',
     'score re-runs config.scorers over a finished run\'s saved transcripts, against the config\'s current',
@@ -48,6 +48,10 @@ export function usage(): string {
     'head run and exits 5 while any finding is open. --accept names a JSON file of {"accepted":[{"id","note"}]}',
     'entries; an accepted finding is still reported but no longer fails.',
     '--seats lists config seat ids (not model families). Example: --seats mistral-small,llama',
+    '--seats-file replaces config.seats from a JSON file (validated for family diversity and local-only Ollama tags).',
+    '--runs-dir overrides config.runsDir; --game-cmd overrides config.game.command (useful across OS/Colab environments).',
+    '--progress-dir (or AI_PLAYTEST_PROGRESS_DIR) writes monotonic step_NNNNNN.json heartbeats per turn and seat.',
+    '--resume skips seats that already have a completed, valid verdict on disk for the same model.',
     '--help / -h prints this text from any position. --version prints the package version.',
     'check validates the JSON (no OPENROUTER_API_KEY required) and exits 2 on ConfigError.',
     'Env: OPENROUTER_API_KEY for openrouter seats (the default provider); OLLAMA_HOST for "provider": "ollama" seats',
@@ -85,9 +89,34 @@ function failFrom(err: unknown): never {
   fail(4, message, hint);
 }
 
-const FLAGS_WITH_VALUE = new Set(['--label', '--seats', '--turns', '--runs', '--base', '--head', '--accept', '--profile', '--personas']);
-const KNOWN_FLAGS = new Set(['--label', '--seats', '--turns', '--runs', '--serial', '--base', '--head', '--accept', '--profile', '--personas', '--help', '-h', '--version']);
+const FLAGS_WITH_VALUE = new Set([
+  '--label', '--seats', '--seats-file', '--runs-dir', '--game-cmd', '--progress-dir',
+  '--turns', '--runs', '--base', '--head', '--accept', '--profile', '--personas',
+]);
+const KNOWN_FLAGS = new Set([
+  '--label', '--seats', '--seats-file', '--runs-dir', '--game-cmd', '--progress-dir',
+  '--turns', '--runs', '--serial', '--resume', '--base', '--head', '--accept', '--profile', '--personas',
+  '--help', '-h', '--version',
+]);
 const KNOWN_VERBS = new Set(['run', 'report', 'check', 'score', 'diff']);
+
+/**
+ * Monotonic heartbeat writer (`step_000000.json`, `step_000001.json`, ...) so
+ * long multi-seat runs on remote GPU runners (`colab-runner`) report steady
+ * progress per turn and seat without stalling `progress_glob`.
+ */
+export function createProgressWriter(dir: string | undefined): (event: string, data?: Record<string, unknown>) => void {
+  if (!dir) return () => {};
+  const absDir = resolve(dir);
+  mkdirSync(absDir, { recursive: true });
+  let seq = 0;
+  return (event: string, data: Record<string, unknown> = {}) => {
+    const file = join(absDir, `step_${String(seq).padStart(6, '0')}.json`);
+    const payload = { seq, event, ts: new Date().toISOString(), ...data };
+    seq += 1;
+    writeFileSync(file, JSON.stringify(payload) + '\n', 'utf8');
+  };
+}
 
 function rejectUnknownFlags(args: string[]): void {
   for (let i = 0; i < args.length; i++) {
@@ -190,7 +219,8 @@ function resolveSeatIds(known: string[], raw: string | undefined): string[] | un
 }
 
 function formatSeatDone(r: SeatResult): string {
-  const head = `  [${r.seat.id}] done: ${r.turnsPlayed} turns, ended by ${r.endedBy}${r.error ? ` (${r.error})` : ''}`;
+  const resumedTag = r.resumed ? ' [resumed]' : '';
+  const head = `  [${r.seat.id}] done: ${r.turnsPlayed} turns, ended by ${r.endedBy}${resumedTag}${r.error ? ` (${r.error})` : ''}`;
   if (r.panel && !isEmptyDegradedPanel(r.panel)) {
     const asked = r.panel.jurors.length;
     const answered = (r.panel.critiques ?? []).filter((c) => c.critique).length;
@@ -230,6 +260,12 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   let cfg;
   try {
     cfg = await loadConfig(configPath);
+    const runsDirFlag = flag(argv, '--runs-dir');
+    if (runsDirFlag) cfg.runsDir = resolve(runsDirFlag);
+    const seatsFileFlag = flag(argv, '--seats-file');
+    if (seatsFileFlag) cfg.seats = await loadSeatsFile(seatsFileFlag);
+    const gameCmdFlag = flag(argv, '--game-cmd');
+    if (gameCmdFlag) cfg.game.command = gameCmdFlag;
   } catch (err) {
     if (err instanceof ConfigError) fail(2, err.message, err.hint);
     throw err;
@@ -387,11 +423,22 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
     process.stdout.write('note: local seats share one GPU; --serial keeps the daemon from swapping models between seats every turn\n');
   }
 
+  const resume = argv.includes('--resume');
+  const progressDir = flag(argv, '--progress-dir') ?? (process.env.AI_PLAYTEST_PROGRESS_DIR?.trim() || undefined);
+  const tick = createProgressWriter(progressDir);
+  let activeLabel = label;
+
   process.stdout.write(`${cfg.name}: ${(seats ?? cfg.seats.map((s) => s.id)).join(', ')} × ${cfg.turns} turns × ${runCount} run${runCount === 1 ? '' : 's'} → ${join(cfg.runsDir, label)}\n`);
   if (runCount !== 1) process.stdout.write(`${summarizeRuns([], runCount).warning}\n`);
-  const onTurn = (seat: { id: string }, t: { turn: number; reason: string; ms: number; input: string }) =>
+  tick('start', { label, seats: seats ?? cfg.seats.map((s) => s.id), turns: cfg.turns, resume });
+  const onTurn = (seat: { id: string }, t: { turn: number; reason: string; ms: number; input: string }) => {
     process.stdout.write(`  [${seat.id}] t${t.turn} (${t.reason}, ${t.ms}ms) > ${t.input}\n`);
-  const onSeatDone = (r: SeatResult) => process.stdout.write(formatSeatDone(r));
+    tick('turn', { label: activeLabel, seat: seat.id, turn: t.turn, reason: t.reason, ms: t.ms });
+  };
+  const onSeatDone = (r: SeatResult) => {
+    process.stdout.write(formatSeatDone(r));
+    tick('seat_done', { label: r.label, seat: r.seat.id, turnsPlayed: r.turnsPlayed, endedBy: r.endedBy, resumed: Boolean(r.resumed) });
+  };
   try {
     const criterionIds = cfg.criteria.map((c) => c.id);
     if (profile) {
@@ -402,10 +449,11 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       let anyPlayOk = false;
       for (const p of profile.personas) {
         const runLabel = personaLabel(label, p.id);
+        activeLabel = runLabel;
         process.stdout.write(`-- persona ${p.id} (${runLabel})
 `);
         const results = await runAll({ ...cfg, persona: composePersona(cfg.persona, p, profile.briefing) }, {
-          label: runLabel, client, decisions, seats, parallel: !argv.includes('--serial'), onTurn, onSeatDone,
+          label: runLabel, client, decisions, seats, parallel: !argv.includes('--serial'), resume, onTurn, onSeatDone,
         });
         await writeReport(`${cfg.name} (${p.id})`, join(cfg.runsDir, runLabel), runLabel, criterionIds);
         notePlayFailures(results);
@@ -416,16 +464,19 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       const judged = result.personas.filter((x) => x.target);
       process.stdout.write(`personas: ${judged.filter((x) => x.verdict === 'distinct').length}/${judged.length} played distinctly; ${path}
 `);
+      tick('done', { label, mode: 'profile' });
       if (!anyVerdict) fail(4, 'no seat produced a verdict for any persona');
       if (!anyPlayOk) fail(4, 'every seat failed for every persona');
     } else if (runCount === 1) {
+      activeLabel = label;
       const results = await runAll(cfg, {
-        label, client, decisions, seats, parallel: !argv.includes('--serial'), onTurn, onSeatDone,
+        label, client, decisions, seats, parallel: !argv.includes('--serial'), resume, onTurn, onSeatDone,
       });
       if (results.length === 0) fail(4, 'no seats ran', 'check --seats against the config seat ids, not families');
       const path = await writeReport(cfg.name, join(cfg.runsDir, label), label, criterionIds);
       process.stdout.write(`report: ${path}\n`);
       notePlayFailures(results);
+      tick('done', { label, mode: 'single' });
       if (results.every((r) => !hasVerdict(r))) fail(4, 'no seat produced a verdict', results[0]?.critiqueError ?? results[0]?.error);
       const failed = results.filter((r) => r.endedBy === 'error');
       if (failed.length === results.length) fail(4, 'every seat failed', failed[0]?.error);
@@ -436,9 +487,10 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       let anyPlayOk = false;
       for (let i = 1; i <= runCount; i++) {
         const runLabel = `${label}-r${String(i).padStart(2, '0')}`;
+        activeLabel = runLabel;
         process.stdout.write(`-- run ${i}/${runCount} (${runLabel})\n`);
         const results = await runAll(cfg, {
-          label: runLabel, client, decisions, seats, parallel: !argv.includes('--serial'), onTurn, onSeatDone,
+          label: runLabel, client, decisions, seats, parallel: !argv.includes('--serial'), resume, onTurn, onSeatDone,
         });
         await writeReport(cfg.name, join(cfg.runsDir, runLabel), runLabel, criterionIds);
         if (results.length === 0) continue;
@@ -458,6 +510,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
         worstOfN,
       );
       process.stdout.write(`aggregate: ${path}\n`);
+      tick('done', { label, mode: 'multi', runCount });
       if (!anyVerdict) fail(4, 'no seat produced a verdict in any run');
       if (!anyPlayOk) fail(4, 'every seat failed in every run');
     }

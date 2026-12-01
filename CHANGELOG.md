@@ -9,6 +9,12 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- **Colab / remote GPU readiness (`--progress-dir`, `--seats-file`, `--runs-dir`, `--game-cmd`, `--resume`, `examples/colab/`).**
+  - `--progress-dir <dir>` (or `AI_PLAYTEST_PROGRESS_DIR`) emits monotonic `step_NNNNNN.json` heartbeats per turn and seat so remote runners (`colab-runner` `progress_glob`) never trip stall guards on long multi-family runs.
+  - `--seats-file <path>` replaces `config.seats` from an external JSON seats file (validated through `validateSeats` for family diversity and local-only Ollama tags), `--runs-dir <dir>` overrides `config.runsDir`, and `--game-cmd <cmd>` overrides `config.game.command` so one game config runs cleanly across Windows, Mac, and Colab Linux.
+  - `--resume` skips seats that already have a valid, non-error verdict on disk for the same model and still produces the aggregated `REPORT.md` / `PERSONAS.md`.
+  - `examples/colab/`: `seats-l4.json` (12B–14B 3-family), `seats-a100.json` (24B–32B 3-family), `run_colab_playtest.sh` (setup/local-cpu/gpu Ollama VM driver), and `colab-window.toml`.
+
 - **Persona profiles.** `run --profile <name> [--personas a,b]`, or config
   `personas`, plays a set of play styles chosen to answer one question:
   - `scientific`: can these readings be trusted? (replicate, novice, briefed,

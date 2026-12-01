@@ -1,4 +1,4 @@
-export { loadConfig, validateConfig, resolveEnv, ConfigError, isSafeSegment, VERSION, SCHEMA_VERSION } from './config.js';
+export { loadConfig, loadSeatsFile, validateConfig, validateSeats, resolveEnv, ConfigError, isSafeSegment, VERSION, SCHEMA_VERSION } from './config.js';
 export type { PlaytestConfig, GameConfig, Seat, Criterion } from './config.js';
 export { validateVerifiers } from './config.js';
 export { createOpenRouterClient, OpenRouterError } from './openrouter.js';
@@ -30,7 +30,7 @@ export { chooseInput, sanitizeInput, buildPlayerMessages } from './player.js';
 export type { TurnRecord } from './player.js';
 export { critique, parseCritique, buildCriticPrompt, renderTranscript, CritiqueError } from './critic.js';
 export type { Critique, CriterionVerdict } from './critic.js';
-export { runSeat, runAll, toAction } from './run.js';
+export { runSeat, runAll, loadResumedSeat, toAction } from './run.js';
 export type { SeatResult, RunOptions } from './run.js';
 export { readRun, renderReport, renderReportJson, writeReport, renderAggregateReport, writeAggregateReport, writeAggregateFromRuns, isAggregateDir, listRunSiblings, criterionMetBySeats, isEmptyDegradedPanel, REPORT_FORMAT } from './report.js';
 export type { SeatSummary, SkippedSeatDir, RunContents, AggregatePayload, SingleRunReport } from './report.js';

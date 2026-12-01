@@ -1,7 +1,7 @@
 // run.ts — one seat: spawn the game, let the model play N turns, quit, critique,
 // write the artifacts. All seats: in parallel, each in its own directory.
 
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { PlaytestConfig, Seat } from './config.js';
 import { resolveEnv, ConfigError, VERSION, SCHEMA_VERSION } from './config.js';
@@ -17,6 +17,7 @@ import { pickJurors, aggregatePanel, type PanelVerdict } from './panel.js';
 import { runVerifiers, type VerifierReport } from './verifiers.js';
 import { createScorer, type ScorerResult } from './scorers.js';
 import type { DecisionsClient } from './decisions.js';
+import { isEmptyDegradedPanel } from './report.js';
 
 export type SeatResult = {
   seat: Seat;
@@ -52,6 +53,8 @@ export type SeatResult = {
   setupCapped?: boolean;
   /** Last raw critic body when parse/transport failed. Also written to critique.raw.txt. */
   critiqueRaw?: string;
+  /** True when loaded from a prior finished seat directory via `--resume`. */
+  resumed?: boolean;
 };
 
 export type RunOptions = {
@@ -685,30 +688,127 @@ async function runSerialRpc(
   }
 }
 
-export async function runAll(cfg: PlaytestConfig, opts: RunOptions & { seats?: string[]; parallel?: boolean }): Promise<SeatResult[]> {
-  const seats = opts.seats && opts.seats.length > 0 ? cfg.seats.filter((s) => opts.seats!.includes(s.id)) : cfg.seats;
-  if (opts.parallel === false) {
-    if (cfg.driver.kind === 'rpc') return runSerialRpc(cfg, seats, opts);
-    const out: SeatResult[] = [];
-    for (const s of seats) out.push(await runSeat(cfg, s, opts));
-    return out;
+/**
+ * Load an already-completed seat from disk for `--resume`. Returns null when the
+ * seat has not finished cleanly for the exact same model or lacks a valid verdict.
+ */
+export async function loadResumedSeat(cfg: PlaytestConfig, label: string, seat: Seat): Promise<SeatResult | null> {
+  const dir = seatDir(cfg, label, seat);
+  let metaRaw: string;
+  try {
+    metaRaw = await readFile(join(dir, 'meta.json'), 'utf8');
+  } catch {
+    return null;
   }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(metaRaw);
+  } catch {
+    return null;
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+  const meta = parsed as Record<string, unknown>;
+  const savedSeat = meta.seat as Partial<Seat> | undefined;
+  if (!savedSeat || savedSeat.id !== seat.id || savedSeat.family !== seat.family || savedSeat.model !== seat.model) {
+    return null;
+  }
+  const endedBy = meta.endedBy;
+  if (endedBy !== 'turns' && endedBy !== 'exit' && endedBy !== 'timeout') return null;
+  if (typeof meta.turnsPlayed !== 'number' || !Number.isFinite(meta.turnsPlayed)) return null;
+
+  let loadedCritique: Critique | null = null;
+  try {
+    const rawCrit = JSON.parse(await readFile(join(dir, 'critique.json'), 'utf8')) as Record<string, unknown>;
+    if (rawCrit && typeof rawCrit === 'object' && Array.isArray(rawCrit.criteria)) {
+      const strs = (v: unknown): string[] => Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+      loadedCritique = {
+        alive: Boolean(rawCrit.alive),
+        summary: typeof rawCrit.summary === 'string' ? rawCrit.summary : '',
+        criteria: rawCrit.criteria as Critique['criteria'],
+        highlights: strs(rawCrit.highlights),
+        deadSpots: strs(rawCrit.deadSpots),
+        confusions: strs(rawCrit.confusions),
+        wouldPlayAgain: Boolean(rawCrit.wouldPlayAgain),
+      };
+    }
+  } catch {
+    loadedCritique = null;
+  }
+
+  const panel = (meta.panel ?? null) as PanelVerdict | null;
+  const panelHasVerdict = panel != null && !isEmptyDegradedPanel(panel);
+  const expectsJury = cfg.panelSize > 0 && cfg.seats.some((s) => s.family !== seat.family);
+  if (expectsJury ? !panelHasVerdict : loadedCritique === null) return null;
+
+  return {
+    seat,
+    label,
+    turnsPlayed: meta.turnsPlayed,
+    endedBy,
+    ...(typeof meta.error === 'string' && meta.error ? { error: meta.error } : {}),
+    history: [],
+    critique: loadedCritique,
+    ...(typeof meta.critiqueError === 'string' && meta.critiqueError ? { critiqueError: meta.critiqueError } : {}),
+    coverage: (meta.coverage as Coverage | undefined) ?? computeCoverage([]),
+    verifiers: (meta.verifiers as VerifierReport | undefined) ?? runVerifiers([]),
+    panel,
+    ...(Array.isArray(meta.scores) ? { scores: meta.scores as ScorerResult[] } : {}),
+    durationMs: typeof meta.durationMs === 'number' && Number.isFinite(meta.durationMs) ? meta.durationMs : 0,
+    dir,
+    resumed: true,
+  };
+}
+
+export async function runAll(
+  cfg: PlaytestConfig,
+  opts: RunOptions & { seats?: string[]; parallel?: boolean; resume?: boolean },
+): Promise<SeatResult[]> {
+  const seats = opts.seats && opts.seats.length > 0 ? cfg.seats.filter((s) => opts.seats!.includes(s.id)) : cfg.seats;
   // One launched process has one bridge client. Parallel seats would each
   // spawn that same command and then fight over it, or all attach to one port.
-  if (cfg.driver.kind === 'rpc' && cfg.game.command.trim() !== '' && seats.length > 1) {
+  if (opts.parallel !== false && cfg.driver.kind === 'rpc' && cfg.game.command.trim() !== '' && seats.length > 1) {
     throw new ConfigError(
       `rpc with game.command launches one process; ${seats.length} seats in parallel would share it`,
       'pass --serial so one process resets between seats, or leave game.command empty and start one game per seat',
     );
   }
-  // allSettled, not all: a single seat's rejection used to discard every
-  // sibling's result even though their artifacts were already on disk, turning
-  // one bad seat into a lost run.
-  const settled = await Promise.allSettled(seats.map((s) => runSeat(cfg, s, opts)));
-  const out: SeatResult[] = [];
-  settled.forEach((r, i) => {
-    if (r.status === 'fulfilled') { out.push(r.value); return; }
-    out.push(settleRejectedSeat(cfg, seats[i], opts, r.reason));
-  });
-  return out;
+
+  const byId = new Map<string, SeatResult>();
+  const pending: Seat[] = [];
+  if (opts.resume) {
+    for (const s of seats) {
+      const existing = await loadResumedSeat(cfg, opts.label, s);
+      if (existing) {
+        byId.set(s.id, existing);
+        opts.onSeatDone?.(existing);
+      } else {
+        pending.push(s);
+      }
+    }
+  } else {
+    pending.push(...seats);
+  }
+
+  if (pending.length > 0) {
+    if (opts.parallel === false) {
+      const ran = cfg.driver.kind === 'rpc'
+        ? await runSerialRpc(cfg, pending, opts)
+        : await (async () => {
+          const list: SeatResult[] = [];
+          for (const s of pending) list.push(await runSeat(cfg, s, opts));
+          return list;
+        })();
+      for (const r of ran) byId.set(r.seat.id, r);
+    } else {
+      // allSettled, not all: a single seat's rejection used to discard every
+      // sibling's result even though their artifacts were already on disk, turning
+      // one bad seat into a lost run.
+      const settled = await Promise.allSettled(pending.map((s) => runSeat(cfg, s, opts)));
+      settled.forEach((r, i) => {
+        const res = r.status === 'fulfilled' ? r.value : settleRejectedSeat(cfg, pending[i], opts, r.reason);
+        byId.set(pending[i].id, res);
+      });
+    }
+  }
+  return seats.map((s) => byId.get(s.id)!);
 }

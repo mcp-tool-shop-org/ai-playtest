@@ -407,42 +407,13 @@ export function lintCriteria(criteria: Criterion[]): CriterionLint[] {
   return out;
 }
 
-export function validateConfig(raw: unknown, baseDir: string): PlaytestConfig {
-  if (!raw || typeof raw !== 'object') throw new ConfigError('config is not an object', 'the file must hold one JSON object');
-  const c = asRecord(raw, 'config');
-  rejectUnknown(c, CONFIG_KEYS, 'config');
-  const schemaVersion = readSchemaVersion(c);
-  if (c.$schema !== undefined && typeof c.$schema !== 'string') {
-    throw new ConfigError('$schema must be a string URL when set', `got ${JSON.stringify(c.$schema)}`);
-  }
-  const game = c.game === undefined ? undefined : asRecord(c.game, 'game');
-  if (game) rejectUnknown(game, GAME_KEYS, 'game');
-  if (!c.name || typeof c.name !== 'string') throw new ConfigError('name missing', 'give the playtest a name');
-  const driver = validateDriver(c.driver);
-  // rpc needs no prompt pattern: the game says when it is ready. `game.command`
-  // is optional. Set it and `run` spawns that process and reads
-  // PLAYTEST_BRIDGE_PORT= from its output (that port wins over driver.port).
-  // Leave it empty to attach to a game that is already listening. Every other
-  // driver needs a command and a prompt pattern.
-  const spawnsGame = driver.kind !== 'rpc';
-  if (spawnsGame) {
-    const command = asNonEmptyString(game?.command);
-    const args = asStringArray(game?.args, 'game.args');
-    if (!command || !args) throw new ConfigError('game.command / game.args missing', 'game.command is the executable, game.args its arguments');
-    const patterns = asStringArray(game?.promptPatterns, 'game.promptPatterns');
-    if (!patterns || patterns.length === 0) throw new ConfigError('game.promptPatterns missing', 'list at least one regex that matches the game\'s input prompt');
-  } else if (game) {
-    if (game.args !== undefined) asStringArray(game.args, 'game.args');
-    if (game.promptPatterns !== undefined) asStringArray(game.promptPatterns, 'game.promptPatterns');
-    if (game.command !== undefined && typeof game.command !== 'string') {
-      throw new ConfigError('game.command must be a string', `got ${JSON.stringify(game.command)}`);
-    }
-  }
-  if (!Array.isArray(c.seats) || c.seats.length === 0) throw new ConfigError('seats missing', 'list at least one { id, family, model }');
+/** Validate a seats array: unique ids, unique families, valid providers, no cloud Ollama tags. */
+export function validateSeats(rawSeats: unknown): Seat[] {
+  if (!Array.isArray(rawSeats) || rawSeats.length === 0) throw new ConfigError('seats missing', 'list at least one { id, family, model }');
   const families = new Set<string>();
   const seatIds = new Set<string>();
   const seats: Seat[] = [];
-  for (const raw of c.seats) {
+  for (const raw of rawSeats) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
       throw new ConfigError(`seat ${JSON.stringify(raw)} incomplete`, 'each seat needs id, family, model');
     }
@@ -482,6 +453,41 @@ export function validateConfig(raw: unknown, baseDir: string): PlaytestConfig {
     families.add(family);
     seats.push({ id, family, model, provider: provider as SeatProvider });
   }
+  return seats;
+}
+
+export function validateConfig(raw: unknown, baseDir: string): PlaytestConfig {
+  if (!raw || typeof raw !== 'object') throw new ConfigError('config is not an object', 'the file must hold one JSON object');
+  const c = asRecord(raw, 'config');
+  rejectUnknown(c, CONFIG_KEYS, 'config');
+  const schemaVersion = readSchemaVersion(c);
+  if (c.$schema !== undefined && typeof c.$schema !== 'string') {
+    throw new ConfigError('$schema must be a string URL when set', `got ${JSON.stringify(c.$schema)}`);
+  }
+  const game = c.game === undefined ? undefined : asRecord(c.game, 'game');
+  if (game) rejectUnknown(game, GAME_KEYS, 'game');
+  if (!c.name || typeof c.name !== 'string') throw new ConfigError('name missing', 'give the playtest a name');
+  const driver = validateDriver(c.driver);
+  // rpc needs no prompt pattern: the game says when it is ready. `game.command`
+  // is optional. Set it and `run` spawns that process and reads
+  // PLAYTEST_BRIDGE_PORT= from its output (that port wins over driver.port).
+  // Leave it empty to attach to a game that is already listening. Every other
+  // driver needs a command and a prompt pattern.
+  const spawnsGame = driver.kind !== 'rpc';
+  if (spawnsGame) {
+    const command = asNonEmptyString(game?.command);
+    const args = asStringArray(game?.args, 'game.args');
+    if (!command || !args) throw new ConfigError('game.command / game.args missing', 'game.command is the executable, game.args its arguments');
+    const patterns = asStringArray(game?.promptPatterns, 'game.promptPatterns');
+    if (!patterns || patterns.length === 0) throw new ConfigError('game.promptPatterns missing', 'list at least one regex that matches the game\'s input prompt');
+  } else if (game) {
+    if (game.args !== undefined) asStringArray(game.args, 'game.args');
+    if (game.promptPatterns !== undefined) asStringArray(game.promptPatterns, 'game.promptPatterns');
+    if (game.command !== undefined && typeof game.command !== 'string') {
+      throw new ConfigError('game.command must be a string', `got ${JSON.stringify(game.command)}`);
+    }
+  }
+  const seats = validateSeats(c.seats);
   if (typeof c.persona !== 'string' || c.persona.length < 20) throw new ConfigError('persona missing', 'brief the player: goals and register, not mechanics');
   if (!Array.isArray(c.criteria) || c.criteria.length === 0) throw new ConfigError('criteria missing', 'list the game\'s own "alive" criteria as { id, check }');
   const criterionIds = new Set<string>();
@@ -670,4 +676,26 @@ export async function loadConfig(path: string): Promise<PlaytestConfig> {
     throw new ConfigError(`${abs} is not valid JSON: ${(err as Error).message}`, 'fix the JSON');
   }
   return validateConfig(raw, dirname(abs));
+}
+
+/**
+ * Load an external seats override file (either a JSON array of seats or `{ "seats": [...] }`).
+ * Reuses `validateSeats` so family uniqueness and local-only Ollama rules still hold.
+ */
+export async function loadSeatsFile(path: string): Promise<Seat[]> {
+  const abs = resolve(path);
+  let text: string;
+  try {
+    text = await readFile(abs, 'utf8');
+  } catch (err) {
+    throw new ConfigError(`cannot read seats file ${abs}: ${(err as Error).message}`, 'pass a JSON file containing a seats array or {"seats":[...]}');
+  }
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch (err) {
+    throw new ConfigError(`${abs} is not valid JSON: ${(err as Error).message}`, 'fix the JSON');
+  }
+  const list = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? (raw as Record<string, unknown>).seats : undefined);
+  return validateSeats(list);
 }
