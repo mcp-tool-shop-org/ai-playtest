@@ -180,12 +180,13 @@ export function looseChoice(input: string, options: Array<{ id: string; label: s
     const byId = options.find((o) => o.id.toLowerCase() === echoed[1].toLowerCase());
     if (byId) return byId;
   }
-  const clean = input.trim()
-    .replace(/^["'`]+|["'`]+$/g, '')
-    .replace(/^(?:\d+[.)]|[-*])\s+/, '')
-    .replace(/[).:,;!]+$/, '')
-    .trim()
-    .toLowerCase();
+  const quotes = '"\'`';
+  let s = input.trim();
+  while (s.length > 0 && quotes.includes(s[0])) s = s.slice(1);
+  while (s.length > 0 && quotes.includes(s[s.length - 1])) s = s.slice(0, -1);
+  s = s.replace(/^(?:\d+[.)]|[-*])\s+/, '');
+  while (s.length > 0 && ').:,;!'.includes(s[s.length - 1])) s = s.slice(0, -1);
+  const clean = s.trim().toLowerCase();
   if (!clean) return undefined;
   const hit = options.find((o) => o.id.toLowerCase() === clean || o.label.toLowerCase() === clean);
   if (hit) return hit;

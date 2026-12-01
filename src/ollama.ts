@@ -80,7 +80,9 @@ export function resolveOllamaHost(host?: string): string {
   let h = (host ?? process.env.OLLAMA_HOST ?? '').trim() || 'http://127.0.0.1:11434';
   if (!/^https?:\/\//.test(h)) h = `http://${h}`;
   // OLLAMA_HOST=0.0.0.0 is a bind address for the server, not one a client can dial.
-  return h.replace('://0.0.0.0', '://127.0.0.1').replace(/\/+$/, '');
+  h = h.replace('://0.0.0.0', '://127.0.0.1');
+  while (h.endsWith('/')) h = h.slice(0, -1);
+  return h;
 }
 
 /** num_ctx for one request: prompt estimate plus the reply budget, rounded up, or undefined if it cannot fit. */

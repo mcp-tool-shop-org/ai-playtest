@@ -114,7 +114,8 @@ export function validateAnswer(q: DecisionQuestion, a: unknown, id: string): Dec
 export function createDecisionsClient(opts: DecisionsOptions): DecisionsClient {
   const fetchImpl: FetchLike = opts.fetchImpl ?? ((url, init) => fetch(url, init));
   const sleep = opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
-  const base = (opts.baseUrl ?? DEFAULT_BASE).replace(/\/+$/, '');
+  let base = opts.baseUrl ?? DEFAULT_BASE;
+  while (base.endsWith('/')) base = base.slice(0, -1);
   const retries = opts.retries ?? 3;
   const attemptTimeoutMs = opts.attemptTimeoutMs ?? 60_000;
 
