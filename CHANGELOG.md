@@ -7,6 +7,204 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added
+
+- **Colab / remote GPU readiness (`--progress-dir`, `--seats-file`, `--runs-dir`, `--game-cmd`, `--resume`, `examples/colab/`).**
+  - `--progress-dir <dir>` (or `AI_PLAYTEST_PROGRESS_DIR`) emits monotonic `step_NNNNNN.json` heartbeats per turn and seat so remote runners (`colab-runner` `progress_glob`) never trip stall guards on long multi-family runs.
+  - `--seats-file <path>` replaces `config.seats` from an external JSON seats file (validated through `validateSeats` for family diversity and local-only Ollama tags), `--runs-dir <dir>` overrides `config.runsDir`, and `--game-cmd <cmd>` overrides `config.game.command` so one game config runs cleanly across Windows, Mac, and Colab Linux.
+  - `--resume` skips seats that already have a valid, non-error verdict on disk for the same model and still produces the aggregated `REPORT.md` / `PERSONAS.md`.
+  - `examples/colab/`: `seats-l4.json` (12B–14B 3-family), `seats-a100.json` (24B–32B 3-family), `run_colab_playtest.sh` (setup/local-cpu/gpu Ollama VM driver), and `colab-window.toml`.
+
+- **Persona profiles.** `run --profile <name> [--personas a,b]`, or config
+  `personas`, plays a set of play styles chosen to answer one question:
+  - `scientific`: can these readings be trusted? (replicate, novice, briefed,
+    systematic)
+  - `bughunter`: what is broken? (cartographer, closer, boundary-pusher,
+    continuity-auditor)
+  - `player`: who gets what out of it? (runner, reader, completionist, grinder,
+    quitter, tinkerer)
+  - `gaming`: does it meet genre habits? (genre-veteran, speedrunner,
+    theorycrafter, returning-player)
+
+  How it runs:
+  - Each persona plays as `<label>--<persona>` beside a `control` that plays the
+    config's own persona.
+  - Each persona has one target signal from the turn log, such as the share of
+    talk and examine inputs, places seen, or inputs the game refused.
+  - A persona counts as distinct only if its signal beats control by the noise
+    floor and leads the profile. `replicate` measures the floor.
+
+  What it writes:
+  - `<label>/PERSONAS.md` / `.json` with the verdicts, every signal, and what
+    the game refused by kind of input.
+  - `report` rebuilds it from the saved `profile.json`.
+
+  Options: `custom` profiles, extra personas, game-specific action tags, and a
+  `briefing` for the briefed persona.
+
+  Scripted bots for every persona, played on the full Harrow Gate town in
+  mcp-arcade-cabinets, then shaped the separation rules:
+  - **`turnsToFinish`.** The runner, speedrunner and briefed now target this
+    signal. It counts turns, except that a run the player quit has none. On
+    `turnsPlayed`, the quitter beat the runner by giving up first.
+  - **Ties pass the lead check.** "No other persona goes further" now means
+    strictly further, so a briefed player and a novice who both make no mistakes
+    both count.
+  - **The tinkerer targets `share:use`.** That covers give, use, combine and put.
+    On `offPath`, every style unlike control scored high, and grinder and
+    completionist beat the tinkerer on its own signal.
+  - **`spar` counts as a fight input.**
+  - **A bare `look` that reprints the screen is a `redisplay`, not an ignored
+    input.** The ignored-input check, `rejectedRate`, `diff` and calibration
+    grading now read it through one `isIgnored`. The false positive had put the
+    novice at 6% refused inputs for typing `look`.
+- **`transcriptTurns`** reads a transcript's turn numbers and reasons.
+  `transcriptInputs` now returns only the inputs the player chose; it used to
+  count setup answers and the runner's own quit sequence. `diff` repros keep
+  setup answers, which the game needs, and drop the runner's quit inputs.
+
+- **`diff`, a regression gate between two runs.**
+  `ai-playtest diff <config> --base <label> --head <label>` compares the two and
+  lists what got worse:
+  - a criterion the jury stopped passing (by majority of seats)
+  - a world no longer alive
+  - a new soft-lock lead
+  - ignored input up by 25 points or more
+  - more seats ending in error
+
+  Each finding has a stable id, both vote counts, and the turn and inputs in the
+  head transcripts that show it. A probability judge's P(met) on the head run is
+  attached as a second opinion. `diff` writes `DIFF-<base>.md` / `.json` into the
+  head run and exits **5** while any finding is open. `--accept <file>` takes
+  `{"accepted":[{"id","note","head"?}]}`. A note is required, accepted findings stay
+  in the report, and stale acceptances are listed.
+
+  On the Harrow Gate builds, the lamp-less build produced exactly one finding,
+  `criterion-lost:spends-resource`.
+- **Probability judges (`scorers`).** A second opinion beside the jury: each
+  criterion scored as P(met), shown per criterion and seat in a new report section
+  with an uncertain band (`?`, default 0.35–0.65) and a `⚠` where the probability
+  is confidently on the other side of the jury's verdict. Scores land in each
+  seat's `meta.json` and REPORT.json, so `report` rebuilds keep them. A scorer
+  failure is recorded on the seat and never fails it.
+- **`{ "kind": "jev" }`**, the first scorer: TypeSafe's decision model
+  (`typesafe/jev-1.13`) on OpenRouter's Decisions API. Every criterion goes in one
+  request, so the transcript is sent once (about $0.0001 per seat). The transcript
+  is fitted to a 26,000-token state by trimming the middle and keeping both ends.
+  On 14 transcripts with a known answer it scored an observable criterion 8 of 8
+  with wide margins, where the run's own LLM judges scored 6 of 8
+  (`docs/research-4.md`).
+- **`decisions.ts`**, a general client for the Decisions API: noul, choice and
+  score questions, answers validated against the question (the API is alpha), and
+  cost reported. Future decision-model features build on it.
+- **`ai-playtest score <config> --label <run>`** re-runs the configured scorers
+  over a finished run's saved transcripts, against the config's current criteria,
+  without replaying the game. It rewrites each seat's scores and the report.
+- **Compound-criterion lint.** `check`, `run` and `score` warn about criteria that
+  probably bundle two claims ("so", "because", "therefore", "but", a semicolon, more
+  than one sentence). Every judge tested passed such a criterion on its easier half.
+- **`docs/research-4.md`**: the judge check with its answer key, research on
+  criteria and calibration, and the search for a test bed with known answers
+  (none exists for the variables ai-playtest judges).
+- **Harrow Gate, the calibration game (`calibration/`).** A deterministic text
+  adventure with eight playtest variables as switches: the world moves on its
+  own, who refuses at the gate (character, system, nobody), whether the prompt
+  lists what you can type, whether the game reacts, whether a choice spends a
+  visible resource, whether a goal is stated, whether places change on a return
+  visit, and whether a trapdoor soft-locks the player. Eleven builds: healthy, one
+  mutant per switch (two for refusal), and `bleak`, with every switch flipped
+  except `reacts`, which would hide the rest. The game writes a per-turn truth log on
+  stderr, which the stdio driver keeps from every model, so the answer key is
+  exact per transcript.
+- **`src/calibration.ts`**: game-agnostic grading against any `{"cal":1}` truth log
+  and a JSON answer key (event happened, never happened, switch set, at least N
+  times). Jury accuracy and confusion per criterion, each probability judge's
+  accuracy when confident, uncertain count, Brier score and expected calibration
+  error, and precision/recall for the soft-lock and ignored-input checks.
+  `calibration/calibrate.mjs make | run | grade` drives it. 228 → 242 tests,
+  including a real playtest run over the game graded from its saved stderr.
+
+- **Local seats through Ollama.** A seat with `"provider": "ollama"` runs on a
+  local Ollama daemon (`OLLAMA_HOST`, default `http://127.0.0.1:11434`). An
+  all-local run needs no `OPENROUTER_API_KEY`: the key is demanded only when a
+  player, or a juror it will draw, is an OpenRouter seat. Providers mix in one
+  config; calls route by model id, so one id cannot be seated on two providers.
+- The provider uses Ollama's native `/api/chat`, not `/v1`, so each request sets
+  `num_ctx` from its own prompt. A prompt that cannot fit `maxContextTokens`
+  (default 32,768) fails before any request, and a reply whose prompt filled the
+  window fails as truncated, rather than a judge silently reading the tail of a
+  transcript. `done_reason: "length"` is a truncation error, like OpenRouter's
+  `finish_reason: "length"`. `think` starts off.
+- **Reasoning models that will not stop reasoning.** Measured on the pod:
+  `qwen3-next:80b` ignores `think:false` and reasons inside the reply, and
+  `gpt-oss:120b` reasons in the thinking channel, so a 60-token player reply came
+  back cut off or empty on every turn. A short reply that hits its budget is now
+  retried once with the reasoning moved to its own channel (`think:true`, or
+  `"low"` for gpt-oss, which can only be lowered) and 2,048 extra tokens, and the
+  model is remembered for the rest of the run. A model that cannot think at all
+  reports the original truncation.
+- **The context estimate counts non-ASCII glyphs at about a token each.** A
+  box-drawn TUI screen (│ ─ █) tokenises far worse than prose: an Escape the
+  Valley camp screen measured about 4,600 tokens against a 4,096 window sized at
+  three characters a token. ASCII stays at three characters a token. Should a
+  prompt still fill the window, the call is retried once at twice the size before
+  it fails. The ceiling is 65,536 tokens (it was 32,768, and every judge of a
+  30-turn Escape the Valley transcript was refused), overridable with
+  `AI_PLAYTEST_OLLAMA_MAX_CTX`. The reasoning allowance is 4,096 tokens; 2,048
+  was not enough for qwen3-next.
+- Cloud-routed Ollama tags (`:cloud`, `-cloud`) are refused at config time and
+  again at call time; they bill an ollama.com account.
+- `examples/local-smoke.playtest.json`: three local families against the
+  fixture echo game. First live run, `local-01`: 3 seats × 6 turns, each
+  transcript judged by a different local family, no API key in the environment.
+- `OllamaError` (`E_OLLAMA`) exits 3 like other provider errors, with hints for
+  a missing model (`ollama pull <tag>`) and a daemon that is down. 182 → 200 tests.
+- **The engine bridge has run against a real engine.** First execution of
+  `docs/engine-bridge.md`, 2026-10-02: the Godot 4.7 listing pasted into
+  `ai-rpg-stage` as an autoload, driven over `rpc` by six local models on a
+  RunPod pod while the sim and stage ran headless on the rig. `hello`, typed
+  `choose` actions, `reset` and `quit` all held. What the first wiring found is
+  in the doc's new "Learned from the first real wiring" section.
+- **Named keys for keyboard-driven TUIs (`driver.keys`, pty only).** A map of
+  `{ name: bytes }`, e.g. `{ "enter": "\r", "down": "j", "esc": "\u001b" }`. The
+  player is offered the names as a `keys` action space and answers with one; the
+  game receives the bytes as a raw keypress with no trailing Enter. Without it a
+  pty reply is typed as a line plus Enter, which a cursor-and-Enter game reads
+  as keystrokes nobody meant: `look` is l, o, o, k, then Enter. Built for
+  Saint's Mile (ratatui), which it now drives cleanly from the title screen into
+  the prologue's choices; the first probe also found Saint's Mile cutting off
+  every prose line at 100 columns (mcp-tool-shop-org/saints-mile#9). 203 → 206 tests.
+
+### Fixed
+
+- **Ignored-input and parser checks named the wrong input.** A turn record holds
+  the screen the player saw and the input typed in answer to it, so the game's
+  reply to an input is the *next* record's screen. Both checks judged the record's
+  own screen, which pinned each "ignored" or "not understood" verdict on the
+  input after the one the game answered. They now judge the reply, and list only
+  turns that had an input. The tests had built records the other way round, which
+  is why they passed.
+- **Calibration graded the ignored-input check as firing on every transcript.**
+  The check holds a row for every input, and grading counted any row as a hit.
+  It now fires when at least 25% of inputs were ignored
+  (`IGNORED_FIRES_AT`).
+  - Re-derived from cal-01's transcripts, precision went from 9% to 50% and recall
+    stayed at 100%.
+  - Both remaining false positives are `bleak`, whose replies never change, so a
+    screen comparison cannot tell it from a deaf game.
+- **A closed-set answer in the harness's own list format was rejected.**
+  `describeActions` prints `  id) label`, and models copy it: llama3.2:1b replied
+  `weighing-floor)` on all fifteen turns against the Godot stage and took zero
+  legal moves; llama3.1:8b echoed whole lines (`long-quay) Walk to The Long Quay`)
+  and answered by position (`1`, `2`). A second-chance matcher (`looseChoice`)
+  now strips list punctuation and quotes, reads an echoed line by its id, matches
+  ids and labels case-insensitively, and takes a bare number as the listed
+  position unless some option id is itself numeric. It never fuzzy-matches: an
+  answer naming nothing listed stays an `illegal-action`. Same three seats after
+  the fix: 15 of 15 legal turns each. The runner maps replies through `toAction`,
+  not `actionFromInput`, so the fix had to land in both; fixing only the library
+  mapper changed nothing in a live run. 200 → 203 tests.
+
 ## [1.0.0] - 2026-11-07
 
 First 1.0 release. The package stays `"private": true` and is not on npm; this

@@ -1,0 +1,7 @@
+{
+  "seats": [
+    { "id": "qwen", "family": "qwen", "model": "qwen3:14b", "provider": "ollama" },
+    { "id": "mistral", "family": "mistral", "model": "mistral-nemo:12b", "provider": "ollama" },
+    { "id": "gemma", "family": "google", "model": "gemma3:12b", "provider": "ollama" }
+  ]
+}

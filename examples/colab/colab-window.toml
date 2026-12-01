@@ -1,0 +1,43 @@
+schema_version = 1
+
+[project]
+repo = "mcp-tool-shop-org/ai-playtest"
+study = "colab-playtest-template"
+job = "playtest-harrow-smoke"
+line = "studio-playtests"
+purpose = "Multi-family Ollama playtest template using ai-playtest --serial --resume --progress-dir"
+description = "Worked colab-runner v0.3.0 spec for ai-playtest with L4 3-family Ollama seats"
+
+[compute]
+card = "L4"
+shape = "standard"
+max_rate = 2.5
+cap = 4.0
+wall_s = 2400
+poll_s = 1.0
+setup_stall_s = 600
+progress_stall_s = 600
+
+[inputs]
+root = "."
+files = [
+  { src = "run_colab_playtest.sh", dst = "run_colab_playtest.sh" },
+  { src = "seats-l4.json", dst = "seats-l4.json" },
+]
+
+[job]
+setup = [
+  "bash run_colab_playtest.sh --mode validate-setup --config target_game/game.playtest.json --seats-file seats-l4.json --ai-playtest-tar ai_playtest.tar.gz --target-game-tar target_game.tar.gz",
+]
+run = [
+  "bash run_colab_playtest.sh --mode gpu --config target_game/game.playtest.json --seats-file seats-l4.json --label colab-l4 --ai-playtest-tar ai_playtest.tar.gz --target-game-tar target_game.tar.gz",
+]
+cpu_dry_run = [
+  "bash run_colab_playtest.sh --mode local-cpu --config target_game/game.playtest.json --seats-file seats-l4.json --label colab-dry --ai-playtest-tar ai_playtest.tar.gz --target-game-tar target_game.tar.gz",
+]
+progress_glob = "progress/*"
+env = ["AI_PLAYTEST_OLLAMA_MAX_CTX=65536"]
+
+[outputs]
+collect = ["playtest_runs", "playtest_setup.json"]
+salvage = ["setup.log", "ollama.log", "playtest_runs"]

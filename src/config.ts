@@ -6,6 +6,9 @@ import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { DEFAULT_VERIFIERS, type VerifierConfig } from './verifiers.js';
+import { isCloudTag } from './ollama.js';
+import { SCORER_DEFAULTS, type ScorerConfig, type ScorerKind } from './scorers.js';
+import { resolveProfile, PersonaError, type PersonasConfig, type PersonaSpec } from './personas.js';
 
 /** Current playtest config schema. Unknown versions fail closed with a migration hint. */
 export const SCHEMA_VERSION = 1;
@@ -31,9 +34,17 @@ export type Seat = {
   id: string;
   /** Model family, for the report (e.g. "mistral"). Two seats never share one. */
   family: string;
-  /** OpenRouter model slug (e.g. "mistralai/mistral-small-3.2-24b-instruct"). */
+  /** Model id for the seat's provider: an OpenRouter slug, or a local Ollama tag (e.g. "mistral-small:24b"). */
   model: string;
+  /**
+   * Where the model runs. `openrouter` (the default) needs OPENROUTER_API_KEY.
+   * `ollama` runs on a local Ollama daemon at no cost; cloud-routed tags are refused.
+   */
+  provider?: SeatProvider;
 };
+
+export type SeatProvider = 'openrouter' | 'ollama';
+const PROVIDERS: readonly SeatProvider[] = ['openrouter', 'ollama'];
 
 export type GameConfig = {
   /** Executable (e.g. "node"). */
@@ -78,7 +89,17 @@ export type GameConfig = {
  */
 export type DriverConfig =
   | { kind: 'stdio' }
-  | { kind: 'pty'; cols?: number; rows?: number; readySentinel?: string }
+  | {
+      kind: 'pty'; cols?: number; rows?: number; readySentinel?: string;
+      /**
+       * Named keys for a keyboard-driven TUI: `{ "enter": "\r", "down": "j" }`.
+       * The player answers with a NAME and the game receives the BYTES, as a raw
+       * keypress with no trailing Enter. Without this map a reply is typed as a
+       * line plus Enter, which a cursor-and-Enter TUI reads as keystrokes it
+       * never meant (a reply of "look" is l, o, o, k, Enter).
+       */
+      keys?: Record<string, string>;
+    }
   | { kind: 'rpc'; host?: string; port: number; connectTimeoutMs?: number; requestTimeoutMs?: number };
 
 export type Criterion = { id: string; check: string };
@@ -124,6 +145,18 @@ export type PlaytestConfig = {
   panelSize: number;
   /** Deterministic transcript checks. Empty regex lists mean "do not guess". */
   verifiers: VerifierConfig;
+  /**
+   * Probability judges that score each criterion as P(met) beside the jury
+   * (scorers.ts). Empty by default. `{ "kind": "jev" }` adds TypeSafe's decision
+   * model through OpenRouter; it needs OPENROUTER_API_KEY.
+   */
+  scorers: ScorerConfig[];
+  /**
+   * A persona profile: several play styles, each run as its own label beside a
+   * control, with a test of whether each style actually played differently
+   * (personas.ts). Absent means every seat plays `persona` alone.
+   */
+  personas?: PersonasConfig;
 };
 
 export class ConfigError extends Error {
@@ -223,7 +256,7 @@ export function resolveEnv(env: Record<string, string> | undefined, source: Node
 }
 
 const DRIVER_STDIO_KEYS = ['kind'] as const;
-const DRIVER_PTY_KEYS = ['kind', 'cols', 'rows', 'readySentinel'] as const;
+const DRIVER_PTY_KEYS = ['kind', 'cols', 'rows', 'readySentinel', 'keys'] as const;
 const DRIVER_RPC_KEYS = ['kind', 'host', 'port', 'connectTimeoutMs', 'requestTimeoutMs'] as const;
 
 export function validateDriver(raw: unknown): DriverConfig {
@@ -254,11 +287,28 @@ export function validateDriver(raw: unknown): DriverConfig {
     if (d.readySentinel !== undefined && typeof d.readySentinel !== 'string') {
       throw new ConfigError('driver.readySentinel must be a string', `got ${JSON.stringify(d.readySentinel)}`);
     }
+    let keys: Record<string, string> | undefined;
+    if (d.keys !== undefined) {
+      if (!d.keys || typeof d.keys !== 'object' || Array.isArray(d.keys) || Object.keys(d.keys).length === 0) {
+        throw new ConfigError('driver.keys must be a non-empty object of { name: bytes }', 'e.g. { "enter": "\\r", "down": "j", "up": "k" }');
+      }
+      keys = {};
+      for (const [name, bytes] of Object.entries(d.keys as Record<string, unknown>)) {
+        if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) {
+          throw new ConfigError(`driver.keys name "${name}" is not a usable key name`, 'lowercase letters, digits and dashes — the player answers with this name');
+        }
+        if (typeof bytes !== 'string' || bytes.length === 0) {
+          throw new ConfigError(`driver.keys.${name} must be a non-empty string of bytes to send`, 'e.g. "\\r" for Enter, "\\u001b" for Esc, "\\t" for Tab');
+        }
+        keys[name] = bytes;
+      }
+    }
     return {
       kind: 'pty',
       cols,
       rows,
       readySentinel: typeof d.readySentinel === 'string' ? d.readySentinel : undefined,
+      ...(keys ? { keys } : {}),
     };
   }
   if (kind === 'rpc') {
@@ -283,8 +333,44 @@ export function validateDriver(raw: unknown): DriverConfig {
 const CONFIG_KEYS = [
   'name', 'schemaVersion', '$schema', 'game', 'driver', 'seats', 'turns', 'setup',
   'persona', 'criteria', 'screenChars', 'playerMemoryTurns', 'runsDir',
-  'playerTemperature', 'panelSize', 'verifiers',
+  'playerTemperature', 'panelSize', 'verifiers', 'scorers', 'personas',
 ] as const;
+
+const SCORER_KINDS = Object.keys(SCORER_DEFAULTS) as ScorerKind[];
+
+/** `scorers[]`: probability judges. Defaults come from SCORER_DEFAULTS per kind. */
+export function validateScorers(raw: unknown): ScorerConfig[] {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw)) throw new ConfigError('scorers must be an array', 'e.g. "scorers": [{ "kind": "jev" }]');
+  const ids = new Set<string>();
+  return raw.map((s, i) => {
+    if (!s || typeof s !== 'object' || Array.isArray(s)) throw new ConfigError(`scorers[${i}] must be an object`, 'e.g. { "kind": "jev" }');
+    const r = s as Record<string, unknown>;
+    const kind = r.kind as ScorerKind;
+    if (!SCORER_KINDS.includes(kind)) throw new ConfigError(`scorers[${i}] has unknown kind ${JSON.stringify(r.kind)}`, `use one of: ${SCORER_KINDS.join(', ')}`);
+    rejectUnknown(r, ['kind', 'id', 'model', 'maxStateTokens', 'band'] as const, `scorers[${i}]`);
+    const d = SCORER_DEFAULTS[kind];
+    const id = asNonEmptyString(r.id) ?? kind;
+    if (!isSafeSegment(id)) throw new ConfigError(`scorers[${i}] id "${id}" is not usable`, 'letters, digits, dot, dash or underscore');
+    if (ids.has(id)) throw new ConfigError(`scorer id ${id} used twice`, 'give each scorer its own id');
+    ids.add(id);
+    let band = d.band;
+    if (r.band !== undefined) {
+      const b = r.band;
+      if (!Array.isArray(b) || b.length !== 2 || !b.every((x) => typeof x === 'number' && x >= 0 && x <= 1) || (b[0] as number) > (b[1] as number)) {
+        throw new ConfigError(`scorers[${i}].band must be [low, high] with 0 <= low <= high <= 1`, 'e.g. [0.35, 0.65]: probabilities inside are reported as uncertain');
+      }
+      band = [b[0] as number, b[1] as number];
+    }
+    return {
+      id,
+      kind,
+      model: asNonEmptyString(r.model) ?? d.model,
+      maxStateTokens: asPositiveInt(r.maxStateTokens, `scorers[${i}].maxStateTokens`) ?? d.maxStateTokens,
+      band,
+    };
+  });
+}
 const GAME_KEYS = [
   'command', 'args', 'cwd', 'env', 'inheritEnv', 'promptPatterns',
   'promptQuietMs', 'idleQuietMs', 'screenTimeoutMs', 'quitInputs',
@@ -297,6 +383,77 @@ function readSchemaVersion(c: Record<string, unknown>): number {
     `unsupported schemaVersion ${JSON.stringify(c.schemaVersion)}`,
     `this tool reads schemaVersion ${SCHEMA_VERSION}; migrate the config (panelSize default is 1, not 3)`,
   );
+}
+
+export type CriterionLint = { id: string; why: string };
+
+/**
+ * Criteria that probably bundle two claims. A judge asked "X, so Y" answers the
+ * easier half: on 2026-10-02 every judge, LLM and decision model alike, passed
+ * "shooting and holding have different consequences, so there is a reason not to
+ * shoot everything" in a game where shooting everything cost nothing. Checklist
+ * research agrees (CheckEval 2025; Autorubric 2026: one construct per criterion).
+ * A heuristic, so a warning and never an error.
+ */
+export function lintCriteria(criteria: Criterion[]): CriterionLint[] {
+  const out: CriterionLint[] = [];
+  for (const c of criteria) {
+    const text = ` ${c.check.trim()} `;
+    const sentences = c.check.split(/[.!?](\s|$)/).filter((s) => s && s.trim().length > 3);
+    const joiner = /\s(so|because|therefore|which means|but)\s|;/i.exec(text);
+    if (joiner) out.push({ id: c.id, why: `joins claims with "${joiner[1] ?? ';'}"` });
+    else if (sentences.length > 1) out.push({ id: c.id, why: `${sentences.length} sentences` });
+  }
+  return out;
+}
+
+/** Validate a seats array: unique ids, unique families, valid providers, no cloud Ollama tags. */
+export function validateSeats(rawSeats: unknown): Seat[] {
+  if (!Array.isArray(rawSeats) || rawSeats.length === 0) throw new ConfigError('seats missing', 'list at least one { id, family, model }');
+  const families = new Set<string>();
+  const seatIds = new Set<string>();
+  const seats: Seat[] = [];
+  for (const raw of rawSeats) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      throw new ConfigError(`seat ${JSON.stringify(raw)} incomplete`, 'each seat needs id, family, model');
+    }
+    const rec = raw as Record<string, unknown>;
+    const id = asNonEmptyString(rec.id);
+    const family = asNonEmptyString(rec.family);
+    const model = asNonEmptyString(rec.model);
+    if (!id || !family || !model) throw new ConfigError(`seat ${JSON.stringify(raw)} incomplete`, 'each seat needs id, family, model');
+    if (!isSafeSegment(id)) {
+      throw new ConfigError(
+        `seat id "${id}" is not usable as a directory name`,
+        'use letters, digits, dot, dash or underscore only — it becomes a folder under runsDir',
+      );
+    }
+    if (!isSafeSegment(family)) {
+      throw new ConfigError(
+        `seat family "${family}" is not a usable family name`,
+        'use letters, digits, dot, dash or underscore only',
+      );
+    }
+    if (seatIds.has(id)) throw new ConfigError(`seat id ${id} seated twice`, 'seat ids become folders under the run directory -- they must be unique');
+    if (families.has(family)) throw new ConfigError(`family ${family} seated twice`, 'one seat per family -- diversity is the point');
+    const provider = rec.provider === undefined ? 'openrouter' : rec.provider;
+    if (typeof provider !== 'string' || !PROVIDERS.includes(provider as SeatProvider)) {
+      throw new ConfigError(`seat ${id} has unknown provider ${JSON.stringify(rec.provider)}`, `use one of: ${PROVIDERS.join(', ')}`);
+    }
+    if (provider === 'ollama' && isCloudTag(model)) {
+      throw new ConfigError(
+        `seat ${id} names a cloud-routed Ollama tag (${model})`,
+        'the ollama provider is for local, zero-cost seats; pull a local tag, or seat the model through OpenRouter',
+      );
+    }
+    if (seats.some((s) => s.model === model && (s.provider ?? 'openrouter') !== provider)) {
+      throw new ConfigError(`model ${model} is seated on two providers`, 'calls are routed by model id, so one id cannot mean two endpoints');
+    }
+    seatIds.add(id);
+    families.add(family);
+    seats.push({ id, family, model, provider: provider as SeatProvider });
+  }
+  return seats;
 }
 
 export function validateConfig(raw: unknown, baseDir: string): PlaytestConfig {
@@ -330,37 +487,7 @@ export function validateConfig(raw: unknown, baseDir: string): PlaytestConfig {
       throw new ConfigError('game.command must be a string', `got ${JSON.stringify(game.command)}`);
     }
   }
-  if (!Array.isArray(c.seats) || c.seats.length === 0) throw new ConfigError('seats missing', 'list at least one { id, family, model }');
-  const families = new Set<string>();
-  const seatIds = new Set<string>();
-  const seats: Seat[] = [];
-  for (const raw of c.seats) {
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-      throw new ConfigError(`seat ${JSON.stringify(raw)} incomplete`, 'each seat needs id, family, model');
-    }
-    const rec = raw as Record<string, unknown>;
-    const id = asNonEmptyString(rec.id);
-    const family = asNonEmptyString(rec.family);
-    const model = asNonEmptyString(rec.model);
-    if (!id || !family || !model) throw new ConfigError(`seat ${JSON.stringify(raw)} incomplete`, 'each seat needs id, family, model');
-    if (!isSafeSegment(id)) {
-      throw new ConfigError(
-        `seat id "${id}" is not usable as a directory name`,
-        'use letters, digits, dot, dash or underscore only — it becomes a folder under runsDir',
-      );
-    }
-    if (!isSafeSegment(family)) {
-      throw new ConfigError(
-        `seat family "${family}" is not a usable family name`,
-        'use letters, digits, dot, dash or underscore only',
-      );
-    }
-    if (seatIds.has(id)) throw new ConfigError(`seat id ${id} seated twice`, 'seat ids become folders under the run directory -- they must be unique');
-    if (families.has(family)) throw new ConfigError(`family ${family} seated twice`, 'one seat per family -- diversity is the point');
-    seatIds.add(id);
-    families.add(family);
-    seats.push({ id, family, model });
-  }
+  const seats = validateSeats(c.seats);
   if (typeof c.persona !== 'string' || c.persona.length < 20) throw new ConfigError('persona missing', 'brief the player: goals and register, not mechanics');
   if (!Array.isArray(c.criteria) || c.criteria.length === 0) throw new ConfigError('criteria missing', 'list the game\'s own "alive" criteria as { id, check }');
   const criterionIds = new Set<string>();
@@ -435,7 +562,66 @@ export function validateConfig(raw: unknown, baseDir: string): PlaytestConfig {
     playerTemperature: asFiniteNumber(c.playerTemperature, 'playerTemperature') ?? DEFAULTS.playerTemperature,
     panelSize: asNonNegInt(c.panelSize, 'panelSize') ?? DEFAULTS.panelSize,
     verifiers: validateVerifiers(c.verifiers),
+    scorers: validateScorers(c.scorers),
+    ...(c.personas !== undefined ? { personas: validatePersonas(c.personas) } : {}),
   };
+}
+
+const PERSONA_KEYS = ['profile', 'only', 'add', 'briefing', 'actionTags', 'noiseFloor'] as const;
+
+/** `personas`: a profile name plus optional narrowing, extra personas and tags. Resolved here so a bad one fails `check`. */
+export function validatePersonas(raw: unknown): PersonasConfig {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new ConfigError('personas must be an object', 'e.g. "personas": { "profile": "player" }');
+  }
+  const r = raw as Record<string, unknown>;
+  rejectUnknown(r, PERSONA_KEYS, 'personas');
+  const profile = asNonEmptyString(r.profile);
+  if (!profile) throw new ConfigError('personas.profile missing', 'one of: scientific, bughunter, player, gaming, custom');
+  const out: PersonasConfig = { profile };
+  if (r.only !== undefined) out.only = asStringArray(r.only, 'personas.only') ?? [];
+  if (r.add !== undefined) {
+    if (!Array.isArray(r.add)) throw new ConfigError('personas.add must be an array', 'e.g. [{ "id": "pacifist", "brief": "...", "target": { "signal": "share:fight", "direction": "low" } }]');
+    out.add = r.add.map((a, i) => {
+      const e = (a ?? {}) as Record<string, unknown>;
+      rejectUnknown(e, ['id', 'brief', 'target', 'needsBriefing'] as const, `personas.add[${i}]`);
+      const id = asNonEmptyString(e.id);
+      const brief = asNonEmptyString(e.brief);
+      if (!id || !brief) throw new ConfigError(`personas.add[${i}] needs an id and a brief`, 'a brief is a play style, never the mechanics under test');
+      const t = e.target as { signal?: unknown; direction?: unknown } | undefined;
+      if (!t || typeof t.signal !== 'string' || (t.direction !== 'high' && t.direction !== 'low')) {
+        throw new ConfigError(`personas.add[${i}] needs a target: { signal, direction: "high" | "low" }`, 'without a target there is no way to tell whether the style changed anything');
+      }
+      const spec: PersonaSpec = { id, brief, target: { signal: t.signal, direction: t.direction } };
+      if (e.needsBriefing === true) spec.needsBriefing = true;
+      return spec;
+    });
+  }
+  if (r.briefing !== undefined) {
+    const b = asNonEmptyString(r.briefing);
+    if (!b) throw new ConfigError('personas.briefing must be a non-empty string', 'the goal and controls, in your words, for the briefed persona');
+    out.briefing = b;
+  }
+  if (r.actionTags !== undefined) {
+    const t = r.actionTags;
+    if (!t || typeof t !== 'object' || Array.isArray(t) || !Object.values(t).every((v) => typeof v === 'string')) {
+      throw new ConfigError('personas.actionTags must map tag names to regex strings', 'e.g. { "talk": "^(talk|hail)\\b" }');
+    }
+    out.actionTags = t as Record<string, string>;
+  }
+  if (r.noiseFloor !== undefined) {
+    const n = r.noiseFloor as { share?: unknown; count?: unknown };
+    const ok = (x: unknown) => typeof x === 'number' && x >= 0 && x <= 1;
+    if (!n || !ok(n.share) || !ok(n.count)) throw new ConfigError('personas.noiseFloor must be { share, count } between 0 and 1', 'defaults: share 0.1 (absolute), count 0.2 (relative to control)');
+    out.noiseFloor = { share: n.share as number, count: n.count as number };
+  }
+  try {
+    resolveProfile(out);
+  } catch (err) {
+    if (err instanceof PersonaError) throw new ConfigError(`personas: ${err.message}`, err.hint);
+    throw err;
+  }
+  return out;
 }
 
 function strList(x: unknown, name: string): string[] {
@@ -490,4 +676,26 @@ export async function loadConfig(path: string): Promise<PlaytestConfig> {
     throw new ConfigError(`${abs} is not valid JSON: ${(err as Error).message}`, 'fix the JSON');
   }
   return validateConfig(raw, dirname(abs));
+}
+
+/**
+ * Load an external seats override file (either a JSON array of seats or `{ "seats": [...] }`).
+ * Reuses `validateSeats` so family uniqueness and local-only Ollama rules still hold.
+ */
+export async function loadSeatsFile(path: string): Promise<Seat[]> {
+  const abs = resolve(path);
+  let text: string;
+  try {
+    text = await readFile(abs, 'utf8');
+  } catch (err) {
+    throw new ConfigError(`cannot read seats file ${abs}: ${(err as Error).message}`, 'pass a JSON file containing a seats array or {"seats":[...]}');
+  }
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch (err) {
+    throw new ConfigError(`${abs} is not valid JSON: ${(err as Error).message}`, 'fix the JSON');
+  }
+  const list = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? (raw as Record<string, unknown>).seats : undefined);
+  return validateSeats(list);
 }
