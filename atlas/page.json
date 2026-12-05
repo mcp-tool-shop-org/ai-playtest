@@ -19,161 +19,32 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 35,
-      "changed": 19,
+      "added": 1,
+      "assigned": 0,
+      "changed": 5,
       "moved": 0,
       "parts": 4,
-      "removed": 0
+      "removed": 0,
+      "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "CI now also runs src/cli-verbs.test.ts, src/decisions.test.ts, src/diff.test.ts and 8 more.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "src/cli-verbs.test.ts",
-          "src/decisions.test.ts",
-          "src/diff.test.ts",
-          "src/ollama.test.ts",
-          "src/personas.test.ts",
-          "src/profile-report.test.ts",
-          "src/rescore.test.ts",
-          "src/scorers.test.ts",
-          "test/calibration-edges.test.ts",
-          "test/calibration.test.ts",
-          "test/colab-prep.test.ts"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "CI now also builds src/calibration.ts, src/decisions.ts, src/diff.ts and 6 more.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "src/calibration.ts",
-          "src/decisions.ts",
-          "src/diff.ts",
-          "src/ollama.ts",
-          "src/personas.ts",
-          "src/profile-report.ts",
-          "src/providers.ts",
-          "src/rescore.ts",
-          "src/scorers.ts"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "calibration/configs is now written by calibration/calibrate.mjs.",
-        "subjects": [
-          "calibration/configs",
-          "calibration/calibrate.mjs"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "calibration/runs is now written by calibration/calibrate.mjs.",
-        "subjects": [
-          "calibration/runs",
-          "calibration/calibrate.mjs"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "calibration/answer-key.json is now read by calibration/calibrate.mjs and test/calibration.test.ts.",
-        "subjects": [
-          "calibration/answer-key.json",
-          "calibration/calibrate.mjs",
-          "test/calibration.test.ts"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "And 8 more new writers and readers of places.",
-        "subjects": []
-      },
-      {
-        "kind": "sequence",
-        "sentence": "In src/cli.ts, `main` gained a step, `loadSeatsFile`, before `lintCriteria`.",
-        "subjects": [
-          "src/cli.ts"
-        ]
-      },
-      {
-        "kind": "sequence",
-        "sentence": "In src/cli.ts, `main` gained a step, `lintCriteria`, before `parseAcceptances`.",
-        "subjects": [
-          "src/cli.ts"
-        ]
-      },
-      {
-        "kind": "sequence",
-        "sentence": "In src/cli.ts, `main` gained a step, `parseAcceptances`, before `diffRuns`.",
-        "subjects": [
-          "src/cli.ts"
-        ]
-      },
-      {
-        "kind": "sequence",
-        "sentence": "And 28 more changes to the order of work.",
-        "subjects": []
-      },
-      {
-        "kind": "unassigned",
-        "sentence": "calibration/README.md is new and belongs to no part, so atlas check fails on it against the previous map.",
-        "subjects": [
-          "calibration/README.md"
-        ]
-      },
-      {
-        "kind": "unassigned",
-        "sentence": "calibration/answer-key.json is new and belongs to no part, so atlas check fails on it against the previous map.",
-        "subjects": [
-          "calibration/answer-key.json"
-        ]
-      },
-      {
-        "kind": "unassigned",
-        "sentence": "calibration/calibrate.mjs is new and belongs to no part, so atlas check fails on it against the previous map.",
-        "subjects": [
-          "calibration/calibrate.mjs"
-        ]
-      },
-      {
-        "kind": "unassigned",
-        "sentence": "And 10 more new files that belong to no part.",
-        "subjects": []
-      },
-      {
         "kind": "counts",
-        "sentence": "35 files added and 19 changed content, across 4 parts.",
+        "sentence": "Nothing structural changed since 2026-12-01; 1 file added and 5 changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "9b7e505dcf7ae722ba982dcbdaf7901e92f9fffb",
-      "generatedAt": "2026-11-11T22:03:39.220Z"
+      "commit": "a8a7771fb17135b71b2b5422c4d48605685ca44d",
+      "generatedAt": "2026-12-01T17:00:45.111Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [
     {
-      "a": "src/cli.ts",
-      "b": "src/index.ts",
-      "either": 12,
-      "partLabels": [
-        "src",
-        "src"
-      ],
-      "parts": [
-        "src",
-        "src"
-      ],
-      "relation": "inside",
-      "shared": 8
-    },
-    {
       "a": "src/index.ts",
       "b": "src/report.ts",
-      "either": 11,
+      "either": 5,
       "partLabels": [
         "src",
         "src"
@@ -183,27 +54,42 @@
         "src"
       ],
       "relation": "inside",
-      "shared": 7
+      "shared": 5
     },
     {
-      "a": "src/report.ts",
-      "b": "test/run.test.ts",
-      "either": 8,
+      "a": "src/cli.ts",
+      "b": "src/index.ts",
+      "either": 6,
       "partLabels": [
         "src",
-        "test"
+        "src"
       ],
       "parts": [
         "src",
-        "test"
+        "src"
       ],
-      "relation": "b-imports-a",
-      "shared": 5
+      "relation": "inside",
+      "shared": 4
+    },
+    {
+      "a": "src/cli.ts",
+      "b": "src/report.ts",
+      "either": 6,
+      "partLabels": [
+        "src",
+        "src"
+      ],
+      "parts": [
+        "src",
+        "src"
+      ],
+      "relation": "inside",
+      "shared": 4
     },
     {
       "a": "src/config.ts",
       "b": "src/run.ts",
-      "either": 11,
+      "either": 6,
       "partLabels": [
         "src",
         "src"
@@ -213,12 +99,12 @@
         "src"
       ],
       "relation": "inside",
-      "shared": 6
+      "shared": 4
     },
     {
-      "a": "src/cli.ts",
-      "b": "src/config.ts",
-      "either": 12,
+      "a": "src/index.ts",
+      "b": "src/run.ts",
+      "either": 6,
       "partLabels": [
         "src",
         "src"
@@ -228,16 +114,15 @@
         "src"
       ],
       "relation": "inside",
-      "shared": 6
+      "shared": 4
     }
   ],
   "changesTogetherNote": [
-    "1 file changed together with its own test, as expected.",
-    "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
-    "Window: 180 days; a pair counts from 3 shared commits, since 1 source file reaches 10 revisions; the floor rises to 10 when 25 do."
+    "Confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.",
+    "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
-  "changesTogetherWithTests": 1,
-  "commit": "a8a7771fb17135b71b2b5422c4d48605685ca44d",
+  "changesTogetherWithTests": 0,
+  "commit": "7acfe036a1338d90286b533a6ade9bb3dd4f4cda",
   "defaultBranch": "main",
   "derived": "6 parts, mostly TypeScript (55 files), JavaScript (6), CSS (2), Astro (1) and shell (1). Work enters through 3 doors; the busiest is CI, which reaches 3 parts. It deploys a site to GitHub Pages. ai-playtest is a command of a private package (nothing ships it).",
   "doors": [
@@ -404,16 +289,16 @@
   "duplicatesLead": null,
   "duplicatesNote": [],
   "edges": [],
-  "engine": "1.26.0",
+  "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-01T17:00:45.111Z",
+  "generatedAt": "2026-12-05T18:42:19.446Z",
   "limits": [
     "4 writes and 5 reads use paths built at run time and are not named here.",
     "2 writes go to places this repository does not track, so they are not listed as generated.",
     "19 writes and 28 reads go to a path their caller passes, not to this repository.",
     "3 commands are built at run time and not followed, 1 of them in tests.",
     "13 files belong to no part: calibration/README.md, calibration/answer-key.json, calibration/calibrate.mjs and 10 more.",
-    "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
+    "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
   ],
   "mainDoor": ".github/workflows/ci.yml",
   "partLabels": {
