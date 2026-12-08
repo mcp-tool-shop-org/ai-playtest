@@ -54,8 +54,10 @@ export function renderTranscript(history: TurnRecord[], maxChars: number): strin
   const full = parts.join('\n\n');
   if (full.length <= maxChars) return full;
   // keep the head and the tail; the middle is where repetition lives
-  const head = full.slice(0, Math.floor(maxChars * 0.4));
-  const tail = full.slice(-Math.floor(maxChars * 0.6));
+  const budget = Math.max(0, maxChars);
+  const head = full.slice(0, Math.floor(budget * 0.4));
+  const tailLen = Math.floor(budget * 0.6);
+  const tail = tailLen > 0 ? full.slice(-tailLen) : '';
   return `${head}\n\n[... ${full.length - head.length - tail.length} characters trimmed ...]\n\n${tail}`;
 }
 
@@ -188,6 +190,13 @@ export function parseCritique(raw: string, criteria: Criterion[], opts: ParseCri
     throw new CritiqueError(
       'critique is missing the required "alive" and "criteria" fields',
       'answer with the exact JSON object requested, not wrapped in another key',
+      raw,
+    );
+  }
+  if (obj.criteria.some((x) => !x || typeof x !== 'object' || Array.isArray(x))) {
+    throw new CritiqueError(
+      'critique criteria entries must be objects',
+      'each entry in criteria must be { id, met, evidence, turn }',
       raw,
     );
   }

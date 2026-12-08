@@ -172,8 +172,16 @@ fi
 
 # Live GPU mode: ensure local Ollama daemon is running on loopback, pull only required tags.
 if ! command -v ollama >/dev/null 2>&1; then
-  echo "[playtest] installing ollama on Linux VM"
-  curl -fsSL https://ollama.com/install.sh | sh
+  echo "[playtest] installing pinned ollama v0.40.21 on Linux VM"
+  OLLAMA_ARCHIVE="/tmp/ollama-linux-amd64.tar.zst"
+  OLLAMA_SHA256="cd138f8e33433ad7d5c227859e7dc04f6333e69fb1ad1729da5d972602064d7b"
+  curl -fsSL "https://github.com/ollama/ollama/releases/download/v0.40.21/ollama-linux-amd64.tar.zst" -o "$OLLAMA_ARCHIVE"
+  echo "${OLLAMA_SHA256}  ${OLLAMA_ARCHIVE}" | sha256sum -c -
+  OLLAMA_PREFIX="${OLLAMA_INSTALL_PREFIX:-/usr/local}"
+  mkdir -p "$OLLAMA_PREFIX"
+  tar --zstd -xf "$OLLAMA_ARCHIVE" -C "$OLLAMA_PREFIX"
+  rm -f "$OLLAMA_ARCHIVE"
+  export PATH="${OLLAMA_PREFIX}/bin:${PATH}"
 fi
 
 OLLAMA_LOG="$OUT_DIR/ollama.log"

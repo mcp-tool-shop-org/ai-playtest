@@ -19,9 +19,9 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 1,
+      "added": 4,
       "assigned": 0,
-      "changed": 5,
+      "changed": 12,
       "moved": 0,
       "parts": 4,
       "removed": 0,
@@ -29,16 +29,31 @@
     },
     "items": [
       {
+        "kind": "door",
+        "sentence": "CI now also runs test/fuzz.test.ts.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "test/fuzz.test.ts"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "OpenSSF Scorecard (.github/workflows/scorecard.yml) is a new door. It starts on a `branch_protection_rule` event; on a schedule (`47 3 * * 4`), Thursday at 03:47 UTC; or by hand. It runs no file this map can see.",
+        "subjects": [
+          ".github/workflows/scorecard.yml"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-01; 1 file added and 5 changed content.",
+        "sentence": "4 files added and 12 changed content, across 4 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "a8a7771fb17135b71b2b5422c4d48605685ca44d",
-      "generatedAt": "2026-12-01T17:00:45.111Z"
+      "commit": "7acfe036a1338d90286b533a6ade9bb3dd4f4cda",
+      "generatedAt": "2026-12-05T18:42:19.446Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [
     {
@@ -122,9 +137,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "7acfe036a1338d90286b533a6ade9bb3dd4f4cda",
+  "commit": "8ea2a0f287e88d5cff8c49430153516f5ba2f739",
   "defaultBranch": "main",
-  "derived": "6 parts, mostly TypeScript (55 files), JavaScript (6), CSS (2), Astro (1) and shell (1). Work enters through 3 doors; the busiest is CI, which reaches 3 parts. It deploys a site to GitHub Pages. ai-playtest is a command of a private package (nothing ships it).",
+  "derived": "6 parts, mostly TypeScript (56 files), JavaScript (6), CSS (2), Astro (1) and shell (1). Work enters through 4 doors; the busiest is CI, which reaches 3 parts. It deploys a site to GitHub Pages. ai-playtest is a command of a private package (nothing ships it).",
   "doors": [
     {
       "builds": [
@@ -182,7 +197,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 7
+          "files": 8
         }
       ],
       "runs": [
@@ -207,13 +222,14 @@
         "test/calibration-edges.test.ts",
         "test/calibration.test.ts",
         "test/colab-prep.test.ts",
+        "test/fuzz.test.ts",
         "test/pty-driver.test.ts",
         "test/pty-unavailable.test.ts",
         "test/rpc-driver.test.ts",
         "test/run.test.ts"
       ],
-      "runsCount": 25,
-      "runsMore": 22,
+      "runsCount": 26,
+      "runsMore": 23,
       "sends": [
         "uploads coverage to Codecov"
       ],
@@ -256,6 +272,29 @@
       ]
     },
     {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": ".github/workflows/scorecard.yml",
+      "id": ".github/workflows/scorecard.yml",
+      "landings": [],
+      "name": "OpenSSF Scorecard",
+      "pushes": false,
+      "reach": [],
+      "runs": [],
+      "runsCount": 0,
+      "runsMore": 0,
+      "sends": [
+        "uploads a SARIF report to code scanning"
+      ],
+      "stages": [],
+      "triggers": [
+        "on a `branch_protection_rule` event",
+        "on a schedule (`47 3 * * 4`), Thursday at 03:47 UTC",
+        "or by hand"
+      ]
+    },
+    {
       "builtFrom": "the repository root",
       "checks": [],
       "checksCount": 0,
@@ -291,7 +330,7 @@
   "edges": [],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-05T18:42:19.446Z",
+  "generatedAt": "2026-12-08T19:16:22.191Z",
   "limits": [
     "4 writes and 5 reads use paths built at run time and are not named here.",
     "2 writes go to places this repository does not track, so they are not listed as generated.",
@@ -343,9 +382,9 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 29,
+  "testFiles": 30,
   "testedBy": {
-    "src": 25
+    "src": 26
   },
   "testedCodeParts": 1,
   "unnamedWrites": 4,
