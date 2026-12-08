@@ -11,6 +11,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
   <a href="https://mcp-tool-shop-org.github.io/ai-playtest/"><img src="https://img.shields.io/badge/Landing_Page-live-brightgreen" alt="Landing Page"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/ai-playtest"><img src="https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/ai-playtest/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://www.bestpractices.dev/projects/17804"><img src="https://www.bestpractices.dev/projects/17804/badge" alt="OpenSSF Best Practices"></a>
 </p>
 
 # ai-playtest
