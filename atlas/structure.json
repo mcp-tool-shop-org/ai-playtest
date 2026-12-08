@@ -9,12 +9,20 @@
       "externals": 0,
       "files": [
         {
-          "hash": "d697503b3e491d1d7fdfbb52c3e604f60cd9d865591ac929379abdfe34bf6d87",
+          "hash": "581d278b4449324b62a6c255c72e1fea88786cd260aa2aaa0282fa48eb8f1cff",
+          "path": ".github/dependabot.yml"
+        },
+        {
+          "hash": "ccf280ce979e5b0da7c6709bef91c9116449d3b8aadbbcf79c707a9afbd31eee",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "dc2b3c74d915ac684bb494c8a342440a0be1ffb7a01a4fcb7518ab9d0c545cad",
+          "hash": "78cf0227acbd8f911bb4ed57f525078e8f087ad70219b0f6abebc98d43ad860e",
           "path": ".github/workflows/pages.yml"
+        },
+        {
+          "hash": "2a214a78e532e1f3f1300278422271c5867bbf48764ade43b06e3806d84725aa",
+          "path": ".github/workflows/scorecard.yml"
         }
       ],
       "globs": [
@@ -91,6 +99,10 @@
           "path": "CHANGELOG.md"
         },
         {
+          "hash": "9e5398eb26c4666ee9c28e6dcb2c69998fa1cec9b294c297bd735082279bf1e6",
+          "path": "CONTRIBUTING.md"
+        },
+        {
           "hash": "367e5141e4f5884e5791c4021f33a9faa958840a5decf44e1b273a87aad1c459",
           "path": "LICENSE"
         },
@@ -115,7 +127,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "401dab34d43289877c53833f34b17727a1038656429ab8cc3109c565c2b03e6e",
+          "hash": "63705b641229dc837ff998c226bcff0eeb68605ab87d7410c0665ff6c4f6d9cc",
           "path": "README.md"
         },
         {
@@ -131,7 +143,7 @@
           "path": "SCORECARD.md"
         },
         {
-          "hash": "9399e007992668b7b7cd760620135a2a27bb14d542b15a328470fd769a0e66b8",
+          "hash": "f3f3e2e85a99bbc6c8f5c667cc65f436630032bb7b68a27b1a452c7b78f3b2eb",
           "path": "SECURITY.md"
         },
         {
@@ -143,11 +155,11 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "ec57ff7dd30fcaf311d271c424fd22324e54f0c14829d6bd641334aea242a9b4",
+          "hash": "a405825064d13a35cbb205c77e9b20349188a030644b412fc304ccaf061e8833",
           "path": "package-lock.json"
         },
         {
-          "hash": "cabd00f113dcf15e9c5217787b9d49961aef44bbc7262c9f08b7929a33ae9201",
+          "hash": "d8f8e797f1b4620d22c5d69b1434900b75e993c6627c88d5db9e9afeafdf55d1",
           "path": "package.json"
         },
         {
@@ -793,7 +805,7 @@
                       "via": "validateSeats"
                     },
                     {
-                      "line": 619,
+                      "line": 625,
                       "name": "resolveProfile",
                       "target": {
                         "file": "src/personas.ts"
@@ -949,7 +961,7 @@
                   "branch": "verb === 'score'",
                   "inner": [
                     {
-                      "line": 220,
+                      "line": 228,
                       "name": "readProbability",
                       "target": {
                         "file": "src/scorers.ts"
@@ -957,7 +969,7 @@
                       "via": "renderScoresSection"
                     },
                     {
-                      "line": 221,
+                      "line": 229,
                       "name": "disagreement",
                       "target": {
                         "file": "src/scorers.ts"
@@ -965,7 +977,7 @@
                       "via": "renderScoresSection"
                     },
                     {
-                      "line": 428,
+                      "line": 436,
                       "name": "renderCoverageLine",
                       "target": {
                         "file": "src/coverage.ts"
@@ -973,7 +985,7 @@
                       "via": "renderReport"
                     },
                     {
-                      "line": 455,
+                      "line": 463,
                       "name": "renderAbsorbingLine",
                       "target": {
                         "file": "src/verifiers.ts"
@@ -981,7 +993,7 @@
                       "via": "renderReport"
                     },
                     {
-                      "line": 461,
+                      "line": 469,
                       "name": "isIgnored",
                       "passed": true,
                       "target": {
@@ -1072,7 +1084,7 @@
                   "branch": "rebuildFromSiblings",
                   "inner": [
                     {
-                      "line": 735,
+                      "line": 743,
                       "name": "summarizeRuns",
                       "target": {
                         "file": "src/stats.ts"
@@ -1090,7 +1102,7 @@
                   "branch": "verb === 'report'",
                   "inner": [
                     {
-                      "line": 220,
+                      "line": 228,
                       "name": "readProbability",
                       "target": {
                         "file": "src/scorers.ts"
@@ -1098,7 +1110,7 @@
                       "via": "renderScoresSection"
                     },
                     {
-                      "line": 221,
+                      "line": 229,
                       "name": "disagreement",
                       "target": {
                         "file": "src/scorers.ts"
@@ -1106,7 +1118,7 @@
                       "via": "renderScoresSection"
                     },
                     {
-                      "line": 428,
+                      "line": 436,
                       "name": "renderCoverageLine",
                       "target": {
                         "file": "src/coverage.ts"
@@ -1114,7 +1126,7 @@
                       "via": "renderReport"
                     },
                     {
-                      "line": 455,
+                      "line": 463,
                       "name": "renderAbsorbingLine",
                       "target": {
                         "file": "src/verifiers.ts"
@@ -1122,7 +1134,7 @@
                       "via": "renderReport"
                     },
                     {
-                      "line": 461,
+                      "line": 469,
                       "name": "isIgnored",
                       "passed": true,
                       "target": {
@@ -1457,22 +1469,17 @@
             {
               "in": "validateConfig",
               "kind": "throw",
-              "line": 515
+              "line": 516
+            },
+            {
+              "in": "validateConfig",
+              "kind": "throw",
+              "line": 520
             },
             {
               "in": "validateConfig",
               "kind": "catch",
-              "line": 516
-            },
-            {
-              "in": "validateConfig",
-              "kind": "throw",
-              "line": 516
-            },
-            {
-              "in": "validateConfig",
-              "kind": "throw",
-              "line": 519
+              "line": 522
             },
             {
               "in": "validateConfig",
@@ -1482,27 +1489,32 @@
             {
               "in": "validateConfig",
               "kind": "throw",
+              "line": 525
+            },
+            {
+              "in": "validateConfig",
+              "kind": "throw",
               "line": 528
             },
             {
               "in": "validateConfig",
               "kind": "throw",
-              "line": 533
+              "line": 534
+            },
+            {
+              "in": "validateConfig",
+              "kind": "throw",
+              "line": 539
             },
             {
               "in": "validatePersonas",
               "kind": "throw",
-              "line": 575
+              "line": 581
             },
             {
               "in": "validatePersonas",
               "kind": "throw",
-              "line": 580
-            },
-            {
-              "in": "validatePersonas",
-              "kind": "throw",
-              "line": 584
+              "line": 586
             },
             {
               "in": "validatePersonas",
@@ -1512,12 +1524,12 @@
             {
               "in": "validatePersonas",
               "kind": "throw",
-              "line": 593
+              "line": 596
             },
             {
               "in": "validatePersonas",
               "kind": "throw",
-              "line": 602
+              "line": 599
             },
             {
               "in": "validatePersonas",
@@ -1527,12 +1539,7 @@
             {
               "in": "validatePersonas",
               "kind": "throw",
-              "line": 615
-            },
-            {
-              "in": "validatePersonas",
-              "kind": "catch",
-              "line": 620
+              "line": 614
             },
             {
               "in": "validatePersonas",
@@ -1541,33 +1548,33 @@
             },
             {
               "in": "validatePersonas",
-              "kind": "throw",
-              "line": 622
-            },
-            {
-              "in": "validateVerifiers",
-              "kind": "throw",
-              "line": 642
-            },
-            {
-              "in": "validateVerifiers",
               "kind": "catch",
+              "line": 626
+            },
+            {
+              "in": "validatePersonas",
+              "kind": "throw",
+              "line": 627
+            },
+            {
+              "in": "validatePersonas",
+              "kind": "throw",
+              "line": 628
+            },
+            {
+              "in": "validateVerifiers",
+              "kind": "throw",
               "line": 648
             },
             {
               "in": "validateVerifiers",
-              "kind": "throw",
-              "line": 648
-            },
-            {
-              "in": "loadConfig",
               "kind": "catch",
-              "line": 669
+              "line": 654
             },
             {
-              "in": "loadConfig",
+              "in": "validateVerifiers",
               "kind": "throw",
-              "line": 670
+              "line": 654
             },
             {
               "in": "loadConfig",
@@ -1580,14 +1587,14 @@
               "line": 676
             },
             {
-              "in": "loadSeatsFile",
+              "in": "loadConfig",
               "kind": "catch",
-              "line": 690
+              "line": 681
             },
             {
-              "in": "loadSeatsFile",
+              "in": "loadConfig",
               "kind": "throw",
-              "line": 691
+              "line": 682
             },
             {
               "in": "loadSeatsFile",
@@ -1598,9 +1605,19 @@
               "in": "loadSeatsFile",
               "kind": "throw",
               "line": 697
+            },
+            {
+              "in": "loadSeatsFile",
+              "kind": "catch",
+              "line": 702
+            },
+            {
+              "in": "loadSeatsFile",
+              "kind": "throw",
+              "line": 703
             }
           ],
-          "hash": "7321db128ed713d5db2f4f12f5531dd41fdc7a50a2142132d1ad95d28440f5cb",
+          "hash": "93f895438917cdbea525f06ed5a6594993f890b9251a20464929132e1d3f079e",
           "importOrder": [
             "src/verifiers.ts",
             "src/ollama.ts",
@@ -1641,7 +1658,7 @@
                   "via": "validateSeats"
                 },
                 {
-                  "line": 619,
+                  "line": 625,
                   "name": "resolveProfile",
                   "target": {
                     "file": "src/personas.ts"
@@ -1657,7 +1674,7 @@
             {
               "calls": [
                 {
-                  "line": 619,
+                  "line": 625,
                   "name": "resolveProfile",
                   "target": {
                     "file": "src/personas.ts"
@@ -1680,7 +1697,7 @@
                   "via": "validateSeats"
                 },
                 {
-                  "line": 619,
+                  "line": 625,
                   "name": "resolveProfile",
                   "target": {
                     "file": "src/personas.ts"
@@ -1824,55 +1841,60 @@
             {
               "in": "strictBool",
               "kind": "throw",
-              "line": 158
+              "line": 160
             },
             {
               "in": "parseCritique",
               "kind": "throw",
-              "line": 177
+              "line": 179
             },
             {
               "in": "parseCritique",
               "kind": "catch",
-              "line": 181
+              "line": 183
             },
             {
               "in": "parseCritique",
               "kind": "throw",
-              "line": 182
+              "line": 184
             },
             {
               "in": "parseCritique",
               "kind": "throw",
-              "line": 188
+              "line": 190
             },
             {
               "in": "parseCritique",
               "kind": "throw",
-              "line": 206
+              "line": 197
+            },
+            {
+              "in": "parseCritique",
+              "kind": "throw",
+              "line": 215
             },
             {
               "in": "critique",
               "kind": "catch",
-              "line": 268
-            },
-            {
-              "in": "critique",
-              "kind": "throw",
               "line": 277
             },
             {
               "in": "critique",
+              "kind": "throw",
+              "line": 286
+            },
+            {
+              "in": "critique",
               "kind": "catch",
-              "line": 285
+              "line": 294
             },
             {
               "in": "critique",
               "kind": "throw",
-              "line": 289
+              "line": 298
             }
           ],
-          "hash": "0b3876f69b8a66864988329da2fdd311623c3ffcbe04cbcc6fb9d0b3b48bf14b",
+          "hash": "0ac2f3811196013cc51bd7b859bfea92ffd52e71f5c5b9eceddf05b3390290a4",
           "importOrder": [
             "src/openrouter.ts",
             "src/config.ts",
@@ -1976,7 +1998,7 @@
               "line": 177
             }
           ],
-          "hash": "4f10844c8faa21c323f64dfc6f518a18cc87d7f021c4254944bba20c709e0964",
+          "hash": "de74a2ca74d4e2b2ae5b90c6a45b75187e428f2845a593bfd0eea054892e237c",
           "path": "src/decisions.ts"
         },
         {
@@ -2071,15 +2093,20 @@
             {
               "in": "parseAcceptances",
               "kind": "throw",
-              "line": 299
+              "line": 300
             },
             {
               "in": "parseAcceptances",
               "kind": "throw",
-              "line": 301
+              "line": 302
+            },
+            {
+              "in": "parseAcceptances",
+              "kind": "throw",
+              "line": 304
             }
           ],
-          "hash": "d8c0bbd43af6782d4b1f4ae986f3b07958ef315fb1d0acc102b3a723fb6c01bd",
+          "hash": "0a5bfbf3b0fecb2c399ca4c402b5e868b05318293378ee419715ace04941bdb1",
           "importsFiles": [
             "src/coverage.ts",
             "src/report.ts",
@@ -3162,6 +3189,7 @@
           "entry": "renderReport",
           "entryRule": 4,
           "exports": [
+            "asCritique",
             "criterionMetBySeats",
             "isAggregateDir",
             "isAggregateMarkdown",
@@ -3204,22 +3232,17 @@
             {
               "in": "assertReadableFormat",
               "kind": "throw",
-              "line": 182
+              "line": 190
             },
             {
               "in": "readOptional",
               "kind": "catch",
-              "line": 560
+              "line": 568
             },
             {
               "in": "sidecarIsAggregate",
               "kind": "catch",
-              "line": 571
-            },
-            {
-              "in": "listRunSiblings",
-              "kind": "catch",
-              "line": 594
+              "line": 579
             },
             {
               "in": "listRunSiblings",
@@ -3227,37 +3250,42 @@
               "line": 602
             },
             {
+              "in": "listRunSiblings",
+              "kind": "catch",
+              "line": 610
+            },
+            {
               "in": "assertExistingSidecarReadable",
               "kind": "catch",
-              "line": 661
-            },
-            {
-              "in": "assertExistingSidecarReadable",
-              "kind": "throw",
-              "line": 662
-            },
-            {
-              "in": "writeReport",
-              "kind": "throw",
               "line": 669
             },
             {
-              "in": "writeReport",
+              "in": "assertExistingSidecarReadable",
               "kind": "throw",
-              "line": 679
+              "line": 670
             },
             {
               "in": "writeReport",
               "kind": "throw",
-              "line": 686
+              "line": 677
             },
             {
               "in": "writeReport",
               "kind": "throw",
-              "line": 691
+              "line": 687
+            },
+            {
+              "in": "writeReport",
+              "kind": "throw",
+              "line": 694
+            },
+            {
+              "in": "writeReport",
+              "kind": "throw",
+              "line": 699
             }
           ],
-          "hash": "e3f3dea0badde94fdfc2d88bbaa28f327b57f53f01aa3aa4ea7cc0aea79bfe24",
+          "hash": "4ef0dd6a4c4af54c9287e28a6576a07635e55c3b015bbae6bc896c4db9d5756a",
           "importsFiles": [
             "src/config.ts",
             "src/coverage.ts",
@@ -3272,14 +3300,14 @@
             {
               "calls": [
                 {
-                  "line": 220,
+                  "line": 228,
                   "name": "readProbability",
                   "target": {
                     "file": "src/scorers.ts"
                   }
                 },
                 {
-                  "line": 221,
+                  "line": 229,
                   "name": "disagreement",
                   "target": {
                     "file": "src/scorers.ts"
@@ -3294,7 +3322,7 @@
             {
               "calls": [
                 {
-                  "line": 220,
+                  "line": 228,
                   "name": "readProbability",
                   "target": {
                     "file": "src/scorers.ts"
@@ -3302,7 +3330,7 @@
                   "via": "renderScoresSection"
                 },
                 {
-                  "line": 221,
+                  "line": 229,
                   "name": "disagreement",
                   "target": {
                     "file": "src/scorers.ts"
@@ -3310,21 +3338,21 @@
                   "via": "renderScoresSection"
                 },
                 {
-                  "line": 428,
+                  "line": 436,
                   "name": "renderCoverageLine",
                   "target": {
                     "file": "src/coverage.ts"
                   }
                 },
                 {
-                  "line": 455,
+                  "line": 463,
                   "name": "renderAbsorbingLine",
                   "target": {
                     "file": "src/verifiers.ts"
                   }
                 },
                 {
-                  "line": 461,
+                  "line": 469,
                   "name": "isIgnored",
                   "passed": true,
                   "target": {
@@ -3340,7 +3368,7 @@
             {
               "calls": [
                 {
-                  "line": 220,
+                  "line": 228,
                   "name": "readProbability",
                   "target": {
                     "file": "src/scorers.ts"
@@ -3348,7 +3376,7 @@
                   "via": "renderScoresSection"
                 },
                 {
-                  "line": 221,
+                  "line": 229,
                   "name": "disagreement",
                   "target": {
                     "file": "src/scorers.ts"
@@ -3356,7 +3384,7 @@
                   "via": "renderScoresSection"
                 },
                 {
-                  "line": 428,
+                  "line": 436,
                   "name": "renderCoverageLine",
                   "target": {
                     "file": "src/coverage.ts"
@@ -3364,7 +3392,7 @@
                   "via": "renderReport"
                 },
                 {
-                  "line": 455,
+                  "line": 463,
                   "name": "renderAbsorbingLine",
                   "target": {
                     "file": "src/verifiers.ts"
@@ -3372,7 +3400,7 @@
                   "via": "renderReport"
                 },
                 {
-                  "line": 461,
+                  "line": 469,
                   "name": "isIgnored",
                   "passed": true,
                   "target": {
@@ -3389,7 +3417,7 @@
             {
               "calls": [
                 {
-                  "line": 735,
+                  "line": 743,
                   "name": "summarizeRuns",
                   "target": {
                     "file": "src/stats.ts"
@@ -3405,7 +3433,7 @@
             {
               "calls": [
                 {
-                  "line": 735,
+                  "line": 743,
                   "name": "summarizeRuns",
                   "target": {
                     "file": "src/stats.ts"
@@ -3420,7 +3448,7 @@
             {
               "calls": [
                 {
-                  "line": 735,
+                  "line": 743,
                   "name": "summarizeRuns",
                   "target": {
                     "file": "src/stats.ts"
@@ -4098,7 +4126,7 @@
       "testRunners": [
         "vitest"
       ],
-      "testedBy": 25,
+      "testedBy": 26,
       "unresolvedSites": 0
     },
     {
@@ -4263,6 +4291,86 @@
         {
           "hash": "817bbf809b3728e7a10794ba978cd0dcc1f01cb2f933b35251605b985e86be2c",
           "path": "test/fixtures/tui-game.mjs"
+        },
+        {
+          "hash": "54a4b077141e2fd7317f05d5ba20f7eb5435b2dfb20659f060962155134eb180",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "expect"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/fast-check",
+              "specifier": "fast-check",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "src/config.ts",
+            "src/critic.ts",
+            "src/decisions.ts",
+            "src/diff.ts",
+            "src/driver.ts",
+            "src/coverage.ts",
+            "src/panel.ts",
+            "src/report.ts",
+            "src/scorers.ts",
+            "src/stats.ts",
+            "src/verifiers.ts",
+            "src/calibration.ts",
+            "src/player.ts"
+          ],
+          "importsFiles": [
+            "src/calibration.ts",
+            "src/config.ts",
+            "src/coverage.ts",
+            "src/critic.ts",
+            "src/decisions.ts",
+            "src/diff.ts",
+            "src/driver.ts",
+            "src/panel.ts",
+            "src/player.ts",
+            "src/report.ts",
+            "src/scorers.ts",
+            "src/stats.ts",
+            "src/verifiers.ts"
+          ],
+          "names": [
+            "calibration/game.mjs"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/fast-check"
+            },
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "test/fuzz.test.ts",
+          "testFramework": "vitest"
         },
         {
           "hash": "08d5045ecc9171d954248c7afbe1509b2ad6857ff77b200489e033d675701b7a",
@@ -4640,7 +4748,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 7
+          "files": 8
         }
       ],
       "readers": [],
@@ -5029,6 +5137,13 @@
         {
           "job": "verify",
           "matched": true,
+          "path": "test/fuzz.test.ts",
+          "runKind": "executes",
+          "via": "tsc tsconfig.test.json"
+        },
+        {
+          "job": "verify",
+          "matched": true,
           "path": "test/pty-driver.test.ts",
           "runKind": "executes",
           "via": "tsc tsconfig.test.json"
@@ -5055,7 +5170,7 @@
           "via": "tsc tsconfig.test.json"
         }
       ],
-      "runsCount": 55,
+      "runsCount": 56,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -5071,7 +5186,7 @@
       "tests": [
         {
           "config": "vitest.config.ts",
-          "files": 25,
+          "files": 26,
           "job": "verify",
           "runner": "vitest",
           "step": "Verify (typecheck + tests)",
@@ -5272,6 +5387,75 @@
       "checksCount": 0,
       "commands": [],
       "elsewhere": [],
+      "file": ".github/workflows/scorecard.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "analysis",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "OpenSSF Scorecard",
+      "permissions": [
+        "actions:read",
+        "contents:read",
+        "id-token:write",
+        "security-events:write"
+      ],
+      "pushes": false,
+      "reach": [],
+      "readers": [],
+      "runs": [],
+      "runsCount": 0,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [
+        {
+          "event": "branch_protection_rule"
+        },
+        {
+          "cron": "47 3 * * 4",
+          "event": "schedule"
+        },
+        {
+          "event": "workflow_dispatch"
+        }
+      ],
+      "uses": [
+        "actions/checkout",
+        "actions/upload-artifact",
+        "github/codeql-action/upload-sarif",
+        "ossf/scorecard-action"
+      ],
+      "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
       "file": "package.json",
       "kind": "command",
       "landings": [],
@@ -5323,8 +5507,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "7acfe036a1338d90286b533a6ade9bb3dd4f4cda",
-    "tracked": 115
+    "commit": "8ea2a0f287e88d5cff8c49430153516f5ba2f739",
+    "tracked": 119
   },
   "landings": [
     {
@@ -5601,8 +5785,18 @@
       "manifest": "package.json",
       "name": "@vitest/coverage-v8",
       "purl": "pkg:npm/%40vitest/coverage-v8",
-      "range": "^2.1.9",
-      "version": "2.1.9",
+      "range": "^4.1.12",
+      "version": "4.1.12",
+      "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "fast-check",
+      "purl": "pkg:npm/fast-check",
+      "range": "^4.11.0",
+      "version": "4.11.0",
       "versionFrom": "package-lock.json"
     },
     {
@@ -5621,8 +5815,8 @@
       "manifest": "package.json",
       "name": "vitest",
       "purl": "pkg:npm/vitest",
-      "range": "^2.1.0",
-      "version": "2.1.9",
+      "range": "^4.1.12",
+      "version": "4.1.12",
       "versionFrom": "package-lock.json"
     },
     {
@@ -5700,7 +5894,7 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 29,
+  "testFiles": 30,
   "unassigned": [
     {
       "hash": "c129ecffad48d686697166c48617cbd6e3721c7d59643b5de3428f996a3cb6cd",
@@ -5712,6 +5906,9 @@
     },
     {
       "hash": "f121e14552a2a719ea6ca5fee88bbbc2b43981e1d5af978890b05f3296fc8763",
+      "importsFiles": [
+        "src/index.ts"
+      ],
       "path": "calibration/calibrate.mjs"
     },
     {
@@ -5742,7 +5939,7 @@
       "path": "examples/colab/colab-window.toml"
     },
     {
-      "hash": "ba7272207c8d0c3c7705078209c37306b52853a0eeb455014fc4721e0e68ce24",
+      "hash": "941ab3bd5eff03f285bdafb22021fc39453a1293791c5bab4cf64ed5d35394e4",
       "path": "examples/colab/run_colab_playtest.sh"
     },
     {

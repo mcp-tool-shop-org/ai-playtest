@@ -93,7 +93,7 @@ export function validateAnswer(q: DecisionQuestion, a: unknown, id: string): Dec
     return { type: 'noul', noul: r.noul };
   }
   if (q.type === 'choice') {
-    if (typeof r.choice !== 'string' || !(r.choice in q.criteria)) throw bad(`chose ${JSON.stringify(r.choice)}, not one of ${Object.keys(q.criteria).join(', ')}`);
+    if (typeof r.choice !== 'string' || !Object.hasOwn(q.criteria, r.choice)) throw bad(`chose ${JSON.stringify(r.choice)}, not one of ${Object.keys(q.criteria).join(', ')}`);
     return {
       type: 'choice',
       choice: r.choice,

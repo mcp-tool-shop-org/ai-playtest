@@ -293,6 +293,9 @@ export function parseAcceptances(raw: string, path: string): Acceptance[] {
     throw new ReportError(`${path} has no "accepted" array`, 'expected { "accepted": [{ "id": "...", "note": "..." }] }');
   }
   return list.map((a, i) => {
+    if (!a || typeof a !== 'object' || Array.isArray(a)) {
+      throw new ReportError(`${path}: accepted[${i}] must be an object`, 'expected { "id": "...", "note": "..." }');
+    }
     const e = a as { id?: unknown; note?: unknown; head?: unknown };
     if (typeof e.id !== 'string' || e.id.length === 0) throw new ReportError(`${path}: accepted[${i}] has no id`, 'copy the id from the diff report');
     if (typeof e.note !== 'string' || e.note.trim().length === 0) {

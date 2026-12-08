@@ -126,15 +126,23 @@ export async function readRun(runDir: string): Promise<RunContents> {
   return Object.assign(out, { skipped });
 }
 
-function asCritique(raw: unknown): Critique | null {
+export function asCritique(raw: unknown): Critique | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const c = raw as Record<string, unknown>;
   if (!Array.isArray(c.criteria)) return null;
+  const criteria = c.criteria
+    .filter((x): x is Record<string, unknown> => Boolean(x) && typeof x === 'object' && !Array.isArray(x) && typeof (x as { id?: unknown }).id === 'string')
+    .map((x) => ({
+      id: x.id as string,
+      met: Boolean(x.met),
+      evidence: typeof x.evidence === 'string' ? x.evidence : '',
+      turn: typeof x.turn === 'number' && Number.isFinite(x.turn) ? x.turn : null,
+    }));
   const strs = (v: unknown): string[] => Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
   return {
     alive: Boolean(c.alive),
     summary: typeof c.summary === 'string' ? c.summary : '',
-    criteria: c.criteria as Critique['criteria'],
+    criteria,
     highlights: strs(c.highlights),
     deadSpots: strs(c.deadSpots),
     confusions: strs(c.confusions),

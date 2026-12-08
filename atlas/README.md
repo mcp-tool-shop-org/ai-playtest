@@ -1,24 +1,27 @@
 # ai-playtest: how it works
 
-Mapped at 2026-12-05 from commit 7acfe03 by Atlas 1.28.0.
+Mapped at 2026-12-08 from commit 8ea2a0f by Atlas 1.28.0.
 
 ## What this is
 
-6 parts, mostly TypeScript (55 files), JavaScript (6), CSS (2), Astro (1) and shell (1). Work enters through 3 doors; the busiest is CI, which reaches 3 parts. It deploys a site to GitHub Pages. ai-playtest is a command of a private package (nothing ships it).
+6 parts, mostly TypeScript (56 files), JavaScript (6), CSS (2), Astro (1) and shell (1). Work enters through 4 doors; the busiest is CI, which reaches 3 parts. It deploys a site to GitHub Pages. ai-playtest is a command of a private package (nothing ships it).
 
-## What changed since 2026-12-01 (a8a7771)
+## What changed since 2026-12-05 (7acfe03)
 
-Nothing structural changed since 2026-12-01; 1 file added and 5 changed content.
+- CI now also runs test/fuzz.test.ts.
+- OpenSSF Scorecard (.github/workflows/scorecard.yml) is a new door. It starts on a `branch_protection_rule` event; on a schedule (`47 3 * * 4`), Thursday at 03:47 UTC; or by hand. It runs no file this map can see.
+- 4 files added and 12 changed content, across 4 parts.
 
 ## What comes in
 
-1. **CI.** On a pull request touching 9 paths; on a push to main touching 9 paths; or by hand. Runs src/cli-verbs.test.ts, src/cli.test.ts, src/coverage.test.ts and 22 more; builds src/calibration.ts, src/cli.ts, src/config.ts and 24 more; checks CHANGELOG.md, LICENSE and src/.
+1. **CI.** On a pull request touching 9 paths; on a push to main touching 9 paths; or by hand. Runs src/cli-verbs.test.ts, src/cli.test.ts, src/coverage.test.ts and 23 more; builds src/calibration.ts, src/cli.ts, src/config.ts and 24 more; checks CHANGELOG.md, LICENSE and src/.
 2. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
-3. **ai-playtest** (a command of a private package, which nothing ships). Runs src/cli.ts.
+3. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`47 3 * * 4`), Thursday at 03:47 UTC; or by hand. Runs no file this map can see.
+4. **ai-playtest** (a command of a private package, which nothing ships). Runs src/cli.ts.
 
 ## What happens through CI
 
-1. The workflow runs 18 files in src and 7 files in test; it builds 27 files in src; it checks CHANGELOG.md and LICENSE in the repository root and src/ in src.
+1. The workflow runs 18 files in src and 8 files in test; it builds 27 files in src; it checks CHANGELOG.md and LICENSE in the repository root and src/ in src.
 2. It uploads coverage to Codecov.
 
 ## Who reads the results
@@ -28,6 +31,8 @@ CI writes nothing this map can see.
 ## The other doors
 
 **Deploy site to GitHub Pages** runs site/astro.config.mjs and site/src/, and deploys the site.
+
+**OpenSSF Scorecard** runs no file this map can see and uploads a SARIF report to code scanning.
 
 **ai-playtest** (a command of a private package, which nothing ships) runs src/cli.ts.
 

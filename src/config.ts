@@ -510,10 +510,16 @@ export function validateConfig(raw: unknown, baseDir: string): PlaytestConfig {
   if (c.setup !== undefined && !Array.isArray(c.setup)) {
     throw new ConfigError('setup must be an array of { match, answer }', `got ${JSON.stringify(c.setup)}`);
   }
-  const setup = Array.isArray(c.setup) ? (c.setup as SetupStep[]) : [];
+  const setup = Array.isArray(c.setup) ? (c.setup as unknown[]) : [];
   for (const st of setup) {
-    if (typeof st.match !== 'string' || typeof st.answer !== 'string') throw new ConfigError(`setup step ${JSON.stringify(st)} incomplete`, 'each setup step needs { match, answer }');
-    try { new RegExp(st.match); } catch { throw new ConfigError(`setup match ${st.match} is not a valid regex`, 'fix the pattern'); }
+    if (!st || typeof st !== 'object' || Array.isArray(st)) {
+      throw new ConfigError(`setup step ${JSON.stringify(st)} incomplete`, 'each setup step needs { match, answer }');
+    }
+    const step = st as { match?: unknown; answer?: unknown };
+    if (typeof step.match !== 'string' || typeof step.answer !== 'string') {
+      throw new ConfigError(`setup step ${JSON.stringify(st)} incomplete`, 'each setup step needs { match, answer }');
+    }
+    try { new RegExp(step.match); } catch { throw new ConfigError(`setup match ${step.match} is not a valid regex`, 'fix the pattern'); }
   }
   if (game?.cwd !== undefined && typeof game.cwd !== 'string') {
     throw new ConfigError('game.cwd must be a string', `got ${JSON.stringify(game.cwd)}`);
@@ -552,7 +558,7 @@ export function validateConfig(raw: unknown, baseDir: string): PlaytestConfig {
       quitInputs,
     },
     seats,
-    setup,
+    setup: setup as SetupStep[],
     turns: asPositiveInt(c.turns, 'turns') ?? DEFAULTS.turns,
     persona: c.persona as string,
     criteria,

@@ -1,11 +1,20 @@
 # Security
 
+## Supported Versions
+
+| Version | Supported |
+| --- | --- |
+| 1.x | Yes |
+| < 1.0 | No |
+
 ## Reporting a vulnerability
 
 Open a private security advisory on the repository
 (<https://github.com/mcp-tool-shop-org/ai-playtest/security/advisories/new>).
-Please do not open a public issue for an unpatched vulnerability. Expect an
-acknowledgement within a week.
+Please do not open a public issue for an unpatched vulnerability.
+
+- **Acknowledgement SLA:** within 48 hours of receipt.
+- **Fix / disclosure SLA:** within 90 days (coordinated disclosure).
 
 ## Threat model
 
