@@ -17,6 +17,13 @@ import { createScorer, fitText, type ScorerResult } from './scorers.js';
 
 export type RescoredSeat = { seat: string; results: ScorerResult[] };
 
+function withOutcomeFooter(transcript: string, meta: Record<string, unknown>): string {
+  if (typeof meta.endedBy !== 'string' || typeof meta.turnsPlayed !== 'number') return transcript;
+  if (transcript.includes('[session ended by ')) return transcript;
+  const errNote = typeof meta.error === 'string' && meta.error.length > 0 ? `; error: ${meta.error}` : '';
+  return `${transcript.trimEnd()}\n\n[session ended by ${meta.endedBy} after ${meta.turnsPlayed} player turns${errNote}]`;
+}
+
 export async function rescoreRun(cfg: PlaytestConfig, runDir: string, decisions: DecisionsClient | undefined): Promise<RescoredSeat[]> {
   const out: RescoredSeat[] = [];
   for (const name of (await readdir(runDir)).sort()) {
@@ -30,9 +37,10 @@ export async function rescoreRun(cfg: PlaytestConfig, runDir: string, decisions:
     } catch {
       continue; // not a seat directory
     }
+    const text = withOutcomeFooter(transcript, meta);
     const results: ScorerResult[] = [];
     for (const sc of cfg.scorers) {
-      const { state, clipped } = fitText(transcript, sc.maxStateTokens);
+      const { state, clipped } = fitText(text, sc.maxStateTokens);
       results.push(await createScorer(sc, { decisions }).scoreState(state, clipped, cfg.criteria));
     }
     // Replace this scorer's earlier reading, keep any other scorer's.

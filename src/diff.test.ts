@@ -14,6 +14,8 @@ type SeatOpts = {
   endedBy?: string;
   jev?: Record<string, number>;
   inputs?: string[];
+  hpNegative?: Array<{ turn: number; value: number }>;
+  inventoryDropped?: Array<{ turn: number; lost: string[] }>;
 };
 
 let root: string;
@@ -48,7 +50,11 @@ async function seat(run: string, id: string, o: SeatOpts = {}): Promise<void> {
       ignoredInputs,
       parser: { turns: [], unknownRate: 0, listsEmpty: true },
       terminal: { kind: 'none', turn: null, inAbsorbingComponent: false },
-      noProgress: [], entityLeads: [], stateInvariants: { applied: false, hpNegative: [], inventoryDropped: [] },
+      noProgress: [], entityLeads: [], stateInvariants: {
+        applied: Boolean(o.hpNegative?.length || o.inventoryDropped?.length),
+        hpNegative: o.hpNegative ?? [],
+        inventoryDropped: o.inventoryDropped ?? [],
+      },
     },
     ...(o.jev ? {
       scores: [{
@@ -172,6 +178,60 @@ describe('diffRuns', () => {
     await seat('v2', 'a', { endedBy: 'error' });
     const f = (await diff()).findings.find((x) => x.kind === 'seat-error')!;
     expect(f.repro[0].evidence).toBe('game crashed');
+  });
+
+  it('flags rising softlock counts when base already had a softlock seat', async () => {
+    await seat('v1', 'a', { absorbingFrom: 2 });
+    await seat('v1', 'b');
+    await seat('v2', 'a', { absorbingFrom: 2 });
+    await seat('v2', 'b', { absorbingFrom: 3, inputs: ['north', 'east', 'down', 'up'] });
+    const f = (await diff()).findings.find((x) => x.kind === 'softlock-up')!;
+    expect(f).toBeDefined();
+    expect(f.id).toBe('softlock-up:screen-graph');
+    expect(f.base).toBe('1/2 seats');
+    expect(f.head).toBe('2/2 seats');
+    expect(f.repro).toHaveLength(2);
+    expect(f.repro[1]).toMatchObject({ seat: 'b', turn: 3, inputs: ['north', 'east', 'down'] });
+  });
+
+  it('flags timeout regressions and records timeout fixes as improvements', async () => {
+    await seat('v1', 'a');
+    await seat('v1', 'b');
+    await seat('v2', 'a', { endedBy: 'timeout', turns: 2, inputs: ['north', 'east', 'wait'] });
+    await seat('v2', 'b');
+    const d = await diff();
+    const f = d.findings.find((x) => x.kind === 'seat-timeout')!;
+    expect(f).toBeDefined();
+    expect(f.id).toBe('seat-timeout:play');
+    expect(f.base).toBe('0/2 ended by timeout');
+    expect(f.head).toBe('1/2 ended by timeout');
+    expect(f.repro[0]).toMatchObject({ seat: 'a', turn: 2, inputs: ['north', 'east'], evidence: 'ended by timeout' });
+
+    const fixed = await diffRuns(join(root, 'v2'), join(root, 'v1'), { base: 'v2', head: 'v1' }, ['moves', 'cost']);
+    expect(fixed.improvements.map((i) => i.id)).toContain('seat-timeout-gone:play');
+  });
+
+  it('flags state invariant regressions (negative HP and dropped inventory) and records fixes', async () => {
+    await seat('v1', 'a');
+    await seat('v1', 'b');
+    await seat('v2', 'a', {
+      hpNegative: [{ turn: 2, value: -10 }],
+      inventoryDropped: [{ turn: 3, lost: ['lantern'] }],
+      inputs: ['north', 'attack', 'search', 'west'],
+    });
+    await seat('v2', 'b');
+    const d = await diff();
+    const hp = d.findings.find((x) => x.id === 'state-invariant:hp-negative')!;
+    const inv = d.findings.find((x) => x.id === 'state-invariant:inventory-dropped')!;
+    expect(hp).toMatchObject({ kind: 'state-invariant', base: '0/2 seats', head: '1/2 seats' });
+    expect(hp.repro[0]).toMatchObject({ seat: 'a', turn: 2, inputs: ['north', 'attack'], evidence: 'HP went negative (-10) at turn 2' });
+    expect(inv).toMatchObject({ kind: 'state-invariant', base: '0/2 seats', head: '1/2 seats' });
+    expect(inv.repro[0]).toMatchObject({ seat: 'a', turn: 3, inputs: ['north', 'attack', 'search'], evidence: 'inventory dropped [lantern] at turn 3' });
+
+    const fixed = await diffRuns(join(root, 'v2'), join(root, 'v1'), { base: 'v2', head: 'v1' }, ['moves', 'cost']);
+    expect(fixed.improvements.map((i) => i.id)).toEqual(
+      expect.arrayContaining(['state-invariant-fixed:hp-negative', 'state-invariant-fixed:inventory-dropped']),
+    );
   });
 
   it('keeps an accepted finding in the report but not among the open ones', async () => {

@@ -133,6 +133,67 @@ describe('a full playtest through the rpc driver', () => {
       await rm(dir, { recursive: true, force: true });
     }
   }, 30000);
+
+  it('runs a serial multi-seat rpc panel without sending quit between seats and preserves [state] lines for rescoreRun', async () => {
+    const { validateConfig } = await import('../src/config.js');
+    const { runAll } = await import('../src/run.js');
+    const { rescoreRun } = await import('../src/rescore.js');
+    const { mkdtemp, readFile, rm } = await import('node:fs/promises');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+
+    const port = await startGame();
+    const dir = await mkdtemp(join(tmpdir(), 'ai-playtest-rpc-serial-'));
+    try {
+      const cfg = validateConfig({
+        name: 'rpc serial panel',
+        driver: { kind: 'rpc', port, requestTimeoutMs: 5000 },
+        seats: [
+          { id: 'a', family: 'alpha', model: 'fake/alpha' },
+          { id: 'b', family: 'beta', model: 'fake/beta' },
+        ],
+        turns: 2,
+        persona: 'You are a cautious scout who wants to find out what is in the dark.',
+        criteria: [{ id: 'reacts', check: 'the world changed in response to an action' }],
+        scorers: [{ kind: 'jev' }],
+        runsDir: dir,
+      }, dir);
+
+      const client: any = async (req: any) => req.json
+        ? JSON.stringify({ alive: true, summary: 's', criteria: [{ id: 'reacts', met: true, evidence: 'hp fell', turn: 1 }], highlights: [], deadSpots: [], confusions: [], wouldPlayAgain: true })
+        : 'attack';
+
+      const results = await runAll(cfg, { label: 'serial-rpc', client, parallel: false });
+      expect(results).toHaveLength(2);
+      for (const r of results) {
+        expect(r.endedBy).toBe('turns');
+        expect(r.turnsPlayed).toBe(2);
+        expect(r.error).toBeUndefined();
+        // Serial RPC must NOT send quitInputs between seats.
+        expect(r.history.some((h) => h.reason === 'quit')).toBe(false);
+        // Each seat starts fresh after reset() at HP 40 and reaches HP 20 after 2 attacks.
+        expect(r.history[0].state).toMatchObject({ room: 'Chapel Nave', hp: 40, turn: 0 });
+        expect(r.history[r.history.length - 1].state).toMatchObject({ room: 'Chapel Nave', hp: 20, turn: 2 });
+        const transcript = await readFile(join(r.dir, 'transcript.txt'), 'utf8');
+        expect(transcript).toContain('[state] {"room":"Chapel Nave","hp":40,"turn":0,"exits":["nave","alcove"]}');
+        expect(transcript).toContain('[state] {"room":"Chapel Nave","hp":20,"turn":2,"exits":["nave","alcove"]}');
+      }
+
+      const rescoredStates: string[] = [];
+      const rescored = await rescoreRun(cfg, join(dir, 'serial-rpc'), async (req) => {
+        rescoredStates.push(String(req.state));
+        return { model: req.model, answers: { reacts: { type: 'noul', noul: 0.92 } } };
+      });
+      expect(rescored.map((s) => s.seat)).toEqual(['a', 'b']);
+      for (const st of rescoredStates) {
+        expect(st).toContain('[state] {"room":"Chapel Nave","hp":40,"turn":0,"exits":["nave","alcove"]}');
+        expect(st).toContain('[state] {"room":"Chapel Nave","hp":20,"turn":2,"exits":["nave","alcove"]}');
+        expect(st).toContain('[session ended by turns after 2 player turns]');
+      }
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }, 30000);
 });
 
 describe('rpc launch from game.command', () => {

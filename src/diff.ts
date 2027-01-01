@@ -17,8 +17,11 @@ export type FindingKind =
   | 'criterion-lost'
   | 'alive-lost'
   | 'softlock-new'
+  | 'softlock-up'
   | 'ignored-up'
-  | 'seat-error';
+  | 'seat-error'
+  | 'seat-timeout'
+  | 'state-invariant';
 
 export type Repro = {
   seat: string;
@@ -230,14 +233,15 @@ export async function diffRuns(
 
   const bLocks = base.filter((s) => s.verifiers?.absorbing);
   const hLocks = head.filter((s) => s.verifiers?.absorbing);
-  if (bLocks.length === 0 && hLocks.length > 0) {
+  if (hLocks.length > bLocks.length) {
     const repro = await Promise.all(hLocks.map((s) => {
       const a = s.verifiers!.absorbing!;
       return reproFor(headDir, s, a.firstTurn, `screens stopped leading anywhere new from turn ${a.firstTurn} to ${a.lastTurn}`);
     }));
+    const kind = bLocks.length === 0 ? 'softlock-new' : 'softlock-up';
     findings.push({
-      id: 'softlock-new:screen-graph', kind: 'softlock-new', subject: 'screen-graph',
-      base: `0/${base.length} seats`, head: `${hLocks.length}/${head.length} seats`, repro,
+      id: `${kind}:screen-graph`, kind, subject: 'screen-graph',
+      base: `${bLocks.length}/${base.length} seats`, head: `${hLocks.length}/${head.length} seats`, repro,
     });
   } else if (bLocks.length > 0 && hLocks.length === 0) {
     improvements.push({ id: 'softlock-gone:screen-graph', base: `${bLocks.length}/${base.length} seats`, head: `0/${head.length} seats` });
@@ -261,6 +265,60 @@ export async function diffRuns(
     findings.push({
       id: 'seat-error:play', kind: 'seat-error', subject: 'play',
       base: `${bErr}/${base.length} ended by error`, head: `${hErrSeats.length}/${head.length} ended by error`, repro,
+    });
+  }
+
+  const bTimeout = base.filter((s) => s.endedBy === 'timeout').length;
+  const hTimeoutSeats = head.filter((s) => s.endedBy === 'timeout');
+  if (hTimeoutSeats.length > bTimeout) {
+    const repro = await Promise.all(hTimeoutSeats.map((s) => reproFor(headDir, s, s.turnsPlayed, s.error ?? 'ended by timeout')));
+    findings.push({
+      id: 'seat-timeout:play', kind: 'seat-timeout', subject: 'play',
+      base: `${bTimeout}/${base.length} ended by timeout`, head: `${hTimeoutSeats.length}/${head.length} ended by timeout`, repro,
+    });
+  } else if (bTimeout > 0 && hTimeoutSeats.length === 0) {
+    improvements.push({
+      id: 'seat-timeout-gone:play',
+      base: `${bTimeout}/${base.length} ended by timeout`,
+      head: `0/${head.length} ended by timeout`,
+    });
+  }
+
+  const bHpNeg = base.filter((s) => (s.verifiers?.stateInvariants?.hpNegative?.length ?? 0) > 0);
+  const hHpNeg = head.filter((s) => (s.verifiers?.stateInvariants?.hpNegative?.length ?? 0) > 0);
+  if (hHpNeg.length > bHpNeg.length) {
+    const repro = await Promise.all(hHpNeg.map((s) => {
+      const first = s.verifiers!.stateInvariants.hpNegative[0];
+      return reproFor(headDir, s, first.turn, `HP went negative (${first.value}) at turn ${first.turn}`);
+    }));
+    findings.push({
+      id: 'state-invariant:hp-negative', kind: 'state-invariant', subject: 'hp-negative',
+      base: `${bHpNeg.length}/${base.length} seats`, head: `${hHpNeg.length}/${head.length} seats`, repro,
+    });
+  } else if (bHpNeg.length > 0 && hHpNeg.length === 0) {
+    improvements.push({
+      id: 'state-invariant-fixed:hp-negative',
+      base: `${bHpNeg.length}/${base.length} seats`,
+      head: `0/${head.length} seats`,
+    });
+  }
+
+  const bInvDrop = base.filter((s) => (s.verifiers?.stateInvariants?.inventoryDropped?.length ?? 0) > 0);
+  const hInvDrop = head.filter((s) => (s.verifiers?.stateInvariants?.inventoryDropped?.length ?? 0) > 0);
+  if (hInvDrop.length > bInvDrop.length) {
+    const repro = await Promise.all(hInvDrop.map((s) => {
+      const first = s.verifiers!.stateInvariants.inventoryDropped[0];
+      return reproFor(headDir, s, first.turn, `inventory dropped [${first.lost.join(', ')}] at turn ${first.turn}`);
+    }));
+    findings.push({
+      id: 'state-invariant:inventory-dropped', kind: 'state-invariant', subject: 'inventory-dropped',
+      base: `${bInvDrop.length}/${base.length} seats`, head: `${hInvDrop.length}/${head.length} seats`, repro,
+    });
+  } else if (bInvDrop.length > 0 && hInvDrop.length === 0) {
+    improvements.push({
+      id: 'state-invariant-fixed:inventory-dropped',
+      base: `${bInvDrop.length}/${base.length} seats`,
+      head: `0/${head.length} seats`,
     });
   }
 
