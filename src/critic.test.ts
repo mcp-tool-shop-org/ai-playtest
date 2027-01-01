@@ -76,6 +76,45 @@ describe('critique', () => {
       return true;
     });
   });
+
+  it('preserves the fenced transcript, state lines, criteria, and outcome across parse retries', async () => {
+    const reqs: ChatRequest[] = [];
+    const richHistory = [
+      { turn: 1, screen: 'Chapel Nave: patrol spotted.', input: 'attack', reason: 'prompt', ms: 12, state: { room: 'Chapel Nave', hp: 30 } },
+      { turn: 2, screen: 'Heat rose to 5 after the kill.', input: '', reason: 'exit', ms: 0, state: { room: 'Chapel Nave', hp: 20 } },
+    ];
+    const client: ChatClient = async (req) => {
+      reqs.push(req);
+      return reqs.length === 1
+        ? '{"alive": true, "summary": "partial", "criteria": [{"id":"ambush","met":true,"evidence":"t1","turn":1}]}'
+        : JSON.stringify({
+            alive: true,
+            summary: 'Complete on retry.',
+            criteria: [
+              { id: 'ambush', met: true, evidence: 'patrol spotted at t1', turn: 1 },
+              { id: 'pressure', met: true, evidence: 'heat rose at t2', turn: 2 },
+            ],
+            highlights: ['t1'],
+            deadSpots: [],
+            confusions: [],
+            wouldPlayAgain: true,
+          });
+    };
+    const c = await critique(client, 'fake/model', CRITERIA, richHistory, {
+      outcome: { endedBy: 'exit', turnsPlayed: 1 },
+    });
+    expect(reqs).toHaveLength(2);
+    expect(c.criteria.every((x) => x.met)).toBe(true);
+    const retryPrompt = reqs[1].messages[1].content;
+    expect(retryPrompt).toContain('addressed 1/2 criteria');
+    expect(retryPrompt).toContain('Chapel Nave: patrol spotted.');
+    expect(retryPrompt).toContain('[state] {"room":"Chapel Nave","hp":30}');
+    expect(retryPrompt).toContain('Heat rose to 5 after the kill.');
+    expect(retryPrompt).toContain('<<<TRANSCRIPT_');
+    expect(retryPrompt).toContain('an ambush headline appeared on a zone entry');
+    expect(retryPrompt).toContain('ended: exit');
+    expect(retryPrompt).not.toContain('Do not repeat or ask for the transcript');
+  });
 });
 
 describe('verdict parsing is not coercion', () => {

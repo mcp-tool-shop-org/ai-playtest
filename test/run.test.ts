@@ -150,8 +150,9 @@ describe('runAll over the echo game', () => {
     expect(r.turnsPlayed).toBe(1);
   });
 
-  it('serial rpc reuses one driver, reset() between seats, stop once', async () => {
+  it('serial rpc reuses one driver, reset() between seats, stop once, and never sends quitInputs between seats', async () => {
     let created = 0, starts = 0, resets = 0, stops = 0;
+    const steps: Action[] = [];
     const obs: Observation = {
       text: 'ready', reason: 'sentinel', done: false, exitCode: null,
       actions: { kind: 'free-text' },
@@ -160,7 +161,7 @@ describe('runAll over the echo game', () => {
       modality: 'rpc',
       diagnostics: '',
       async start() { starts++; return obs; },
-      async step() { return { ...obs, text: 'bye', reason: 'exit', done: true, exitCode: 0 }; },
+      async step(a) { steps.push(a); return { ...obs, text: 'after', reason: 'sentinel', done: false, exitCode: null }; },
       async reset() { resets++; return obs; },
       async stop() { stops++; },
     };
@@ -187,6 +188,8 @@ describe('runAll over the echo game', () => {
     expect(resets).toBe(1);
     expect(stops).toBe(1);
     expect(results).toHaveLength(2);
+    expect(steps).toEqual([{ kind: 'line', line: 'look' }, { kind: 'line', line: 'look' }]);
+    expect(results.every((r) => !r.history.some((h) => h.reason === 'quit'))).toBe(true);
   });
 
   it('serial rpc fails the next seat with E_RESET when reset is missing', async () => {

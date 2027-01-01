@@ -77,4 +77,28 @@ describe('rescoreRun', () => {
     const meta = JSON.parse(await readFile(join(dir, 'meta.json'), 'utf8'));
     expect(meta.scores[0].error).toMatch(/503/);
   });
+
+  it('preserves structured [state] lines and appends outcome footer from meta.json', async () => {
+    const states: string[] = [];
+    const decisions: DecisionsClient = async (req) => {
+      states.push(String(req.state));
+      return { model: req.model, answers: { moves: { type: 'noul', noul: 0.85 }, cost: { type: 'noul', noul: 0.9 } } };
+    };
+    const transcript = [
+      '═══ turn 1 ── screen (sentinel, 5ms)',
+      'Chapel Nave',
+      '[state] {"room":"Chapel Nave","hp":40,"turn":0}',
+      '> attack',
+      '',
+      '═══ turn 1 ── screen (sentinel, 0ms)',
+      'Chapel Nave',
+      '[state] {"room":"Chapel Nave","hp":30,"turn":1}',
+      '',
+    ].join('\n');
+    await seat('a', { seat: { id: 'a' }, turnsPlayed: 1, endedBy: 'timeout', error: 'stalled' }, transcript);
+    await rescoreRun(cfg, runDir, decisions);
+    expect(states[0]).toContain('[state] {"room":"Chapel Nave","hp":40,"turn":0}');
+    expect(states[0]).toContain('[state] {"room":"Chapel Nave","hp":30,"turn":1}');
+    expect(states[0]).toContain('[session ended by timeout after 1 player turns; error: stalled]');
+  });
 });

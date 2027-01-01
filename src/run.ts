@@ -11,7 +11,7 @@ import type { Action, ActionSpace, Driver, Observation } from './driver.js';
 import { ActionError, describeActions, looseChoice } from './driver.js';
 import { createStdioDriver } from './stdio-driver.js';
 import { chooseInput, type TurnRecord } from './player.js';
-import { critique, CritiqueError, type Critique } from './critic.js';
+import { clipState, critique, CritiqueError, type Critique } from './critic.js';
 import { computeCoverage, playerTurns as chosenTurns, type Coverage } from './coverage.js';
 import { pickJurors, aggregatePanel, type PanelVerdict } from './panel.js';
 import { runVerifiers, type VerifierReport } from './verifiers.js';
@@ -409,7 +409,12 @@ export async function runSeat(cfg: PlaytestConfig, seat: Seat, opts: RunOptions)
           history.push({ turn, screen: pendingScreen.text, input: '', reason: pendingScreen.reason, ms: 0, state: pendingScreen.state });
           if (pendingScreen.reason === 'timeout') endedBy = 'timeout';
         }
-        if (!(pendingScreen?.done ?? false) && pendingScreen?.reason !== 'exit' && pendingScreen?.reason !== 'timeout') {
+        // Only seats that own the driver lifecycle send quitInputs. Serial RPC
+        // panels share one driver and call reset() between seats, then stop()
+        // once after the last seat; sending quit between seats would corrupt or
+        // terminate the shared game process.
+        const manageLifecycle = opts.manageLifecycle !== false && !opts.sharedDriver;
+        if (manageLifecycle && !(pendingScreen?.done ?? false) && pendingScreen?.reason !== 'exit' && pendingScreen?.reason !== 'timeout') {
           for (const q of cfg.game.quitInputs) {
             const t0 = Date.now();
             const screen = await game.step({ kind: 'line', line: q });
@@ -544,6 +549,9 @@ async function writeArtifacts(cfg: PlaytestConfig, r: SeatResult, stderr: string
       lines.push(`# illegal-action: ${JSON.stringify(t.input)} is not in the current action space; runner did not step`);
     }
     lines.push(t.screen.trimEnd());
+    if (t.state !== undefined && t.state !== null) {
+      lines.push(`[state] ${clipState(t.state)}`);
+    }
     if (t.input) lines.push(`> ${t.input}`);
     lines.push('');
   }
