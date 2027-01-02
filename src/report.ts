@@ -6,7 +6,7 @@ import { mkdir, readdir, readFile, writeFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Critique } from './critic.js';
 import type { Seat } from './config.js';
-import { VERSION, SCHEMA_VERSION } from './config.js';
+import { VERSION, SCHEMA_VERSION, assertSafeSegment, isSafeSegment } from './config.js';
 import { renderCoverageLine, type Coverage } from './coverage.js';
 import type { PanelVerdict } from './panel.js';
 import { isIgnored, renderAbsorbingLine, type VerifierReport } from './verifiers.js';
@@ -102,7 +102,7 @@ export async function readRun(runDir: string): Promise<RunContents> {
     // Seat meta.json is runner-core. Honor a stamp if present; do not require one.
     assertReadableFormat(join(dir, 'meta.json'), stampOf(meta));
     const seat = meta.seat;
-    if (!seat || typeof seat !== 'object' || !seat.id || !seat.family || !seat.model) {
+    if (!seat || typeof seat !== 'object' || typeof seat.id !== 'string' || !isSafeSegment(seat.id) || typeof seat.family !== 'string' || !seat.family || typeof seat.model !== 'string' || !seat.model) {
       skipped.push({ name: e, why: 'missing seat' });
       continue;
     }
@@ -596,6 +596,7 @@ function isRunSiblingName(name: string, label: string): boolean {
 }
 
 export async function listRunSiblings(runsDir: string, label: string): Promise<string[]> {
+  const safeLabel = assertSafeSegment(label, 'label');
   let names: string[];
   try {
     names = await readdir(runsDir);
@@ -604,7 +605,7 @@ export async function listRunSiblings(runsDir: string, label: string): Promise<s
   }
   const out: string[] = [];
   for (const n of names.sort()) {
-    if (!isRunSiblingName(n, label)) continue;
+    if (!isRunSiblingName(n, safeLabel)) continue;
     try {
       if ((await stat(join(runsDir, n))).isDirectory()) out.push(n);
     } catch {
@@ -717,17 +718,19 @@ export async function writeAggregateFromRuns(
   runLabels: string[],
   runsDir: string,
 ): Promise<string> {
+  const safeLabel = assertSafeSegment(label, 'label');
   await mkdir(dir, { recursive: true });
   const worstOfN: Array<{ run: string; alive: number; of: number }> = [];
   const successes = Object.fromEntries(criterionIds.map((id) => [id, 0]));
   for (const runLabel of runLabels) {
-    const seats = await readRun(join(runsDir, runLabel));
+    const safeRunLabel = assertSafeSegment(runLabel, 'run label');
+    const seats = await readRun(join(runsDir, safeRunLabel));
     for (const id of criterionIds) if (criterionMetBySeats(seats, id)) successes[id]++;
     const alive = seats.filter((s) => (scoringPanel(s)?.alive ?? s.critique?.alive) === true).length;
-    worstOfN.push({ run: runLabel, alive, of: seats.length + seats.skipped.length });
+    worstOfN.push({ run: safeRunLabel, alive, of: seats.length + seats.skipped.length });
   }
   return writeAggregateReport(
-    name, dir, label, runLabels.length,
+    name, dir, safeLabel, runLabels.length,
     criterionIds.map((id) => ({ id, successes: successes[id] })),
     worstOfN,
   );

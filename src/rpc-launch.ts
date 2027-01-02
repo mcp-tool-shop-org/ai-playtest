@@ -15,6 +15,9 @@ import { buildChildEnv } from './stdio-game.js';
 
 const PORT_LINE = /PLAYTEST_BRIDGE_PORT=(\d+)/;
 const STDERR_TAIL = 4_000;
+// Longest realistic announcement (`PLAYTEST_BRIDGE_PORT=65535`) is 26 chars;
+// 64 chars of overlap across chunks catches split announcements in O(chunk) time.
+const SCAN_OVERLAP = 64;
 
 export type RpcLaunchOptions = {
   command: string;
@@ -30,6 +33,12 @@ export type RpcLaunchOptions = {
   requestTimeoutMs?: number;
 };
 
+function appendTail(prev: string, chunk: string, max: number): string {
+  if (chunk.length >= max) return chunk.slice(-max);
+  const combined = prev + chunk;
+  return combined.length > max ? combined.slice(-max) : combined;
+}
+
 function tail(text: string): string {
   if (text.length <= STDERR_TAIL) return text.trim();
   return text.slice(-STDERR_TAIL).trim();
@@ -40,48 +49,78 @@ function killChild(child: ChildProcess): void {
   child.kill();
 }
 
-function waitForBridge(child: ChildProcess, fallbackPort: number, timeoutMs: number): Promise<number> {
+export function waitForBridge(child: ChildProcess, fallbackPort: number, timeoutMs: number): Promise<number> {
   return new Promise((resolve, reject) => {
     let out = '';
     let err = '';
+    let outScan = '';
+    let errScan = '';
     let settled = false;
     const finish = (fn: () => void) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      child.stdout?.off('data', onStdout);
+      child.stderr?.off('data', onStderr);
+      child.off('error', onError);
+      child.off('exit', onExit);
+      // Release startup buffers and drain any later child output so a chatty
+      // game never fills its pipe buffer or burns main-thread CPU after startup.
+      out = '';
+      err = '';
+      outScan = '';
+      errScan = '';
+      child.stdout?.resume();
+      child.stderr?.resume();
       fn();
     };
     const timer = setTimeout(() => {
       finish(() => resolve(fallbackPort));
     }, timeoutMs);
     const take = (chunk: string, intoErr: boolean) => {
+      if (settled) return;
       if (intoErr) {
-        err += chunk;
-        if (err.length > STDERR_TAIL * 2) err = err.slice(-STDERR_TAIL * 2);
+        err = appendTail(err, chunk, STDERR_TAIL);
+        const window = errScan + chunk;
+        const found = window.match(PORT_LINE);
+        if (found) {
+          finish(() => resolve(Number(found[1])));
+          return;
+        }
+        errScan = appendTail(errScan, chunk, SCAN_OVERLAP);
       } else {
-        out += chunk;
+        out = appendTail(out, chunk, STDERR_TAIL);
+        const window = outScan + chunk;
+        const found = window.match(PORT_LINE);
+        if (found) {
+          finish(() => resolve(Number(found[1])));
+          return;
+        }
+        outScan = appendTail(outScan, chunk, SCAN_OVERLAP);
       }
-      const found = `${out}\n${err}`.match(PORT_LINE);
-      if (found) finish(() => resolve(Number(found[1])));
     };
-    child.stdout?.setEncoding('utf8');
-    child.stderr?.setEncoding('utf8');
-    child.stdout?.on('data', (chunk: string) => take(chunk, false));
-    child.stderr?.on('data', (chunk: string) => take(chunk, true));
-    child.once('error', (error) => {
+    const onStdout = (chunk: string) => take(chunk, false);
+    const onStderr = (chunk: string) => take(chunk, true);
+    const onError = (error: Error) => {
       finish(() => reject(new RpcDriverError(
         `could not start the game: ${error.message}`,
         'game.command is the executable; check that it is on PATH',
       )));
-    });
-    child.once('exit', (code) => {
+    };
+    const onExit = (code: number | null) => {
       if (settled) return;
       const detail = tail(err || out);
       finish(() => reject(new RpcDriverError(
         `the game exited before the playtest bridge listened (code ${code ?? 'none'})${detail ? `: ${detail}` : ''}`,
         'the bridge must print PLAYTEST_BRIDGE_PORT=<n> after it is listening',
       )));
-    });
+    };
+    child.stdout?.setEncoding('utf8');
+    child.stderr?.setEncoding('utf8');
+    child.stdout?.on('data', onStdout);
+    child.stderr?.on('data', onStderr);
+    child.once('error', onError);
+    child.once('exit', onExit);
   });
 }
 

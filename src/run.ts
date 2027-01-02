@@ -4,7 +4,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { PlaytestConfig, Seat } from './config.js';
-import { resolveEnv, ConfigError, VERSION, SCHEMA_VERSION } from './config.js';
+import { resolveEnv, assertSafeSegment, ConfigError, VERSION, SCHEMA_VERSION } from './config.js';
 import type { ChatClient } from './openrouter.js';
 import { spawnGame } from './stdio-game.js';
 import type { Action, ActionSpace, Driver, Observation } from './driver.js';
@@ -160,23 +160,8 @@ async function withTurnRetries<T>(
   throw new Error(`player turn failed after ${of} attempts (${retries} sleeps of ${sleepMs}ms): ${lastError ?? formatErr(lastErr)}`);
 }
 
-/**
- * `label` comes from a CLI flag and `seat.id` from a config file, and both used
- * to be joined into a filesystem path unchecked — so `--label ../../etc` wrote
- * outside runsDir entirely.
- */
-function safeSegment(value: string, what: string): string {
-  if (!/^[A-Za-z0-9._-]+$/.test(value) || value === '.' || value === '..') {
-    throw new ConfigError(
-      `${what} "${value}" is not usable as a directory name`,
-      'use letters, digits, dot, dash or underscore only — it becomes a folder under runsDir',
-    );
-  }
-  return value;
-}
-
 export function seatDir(cfg: PlaytestConfig, label: string, seat: Seat): string {
-  return join(cfg.runsDir, safeSegment(label, 'label'), safeSegment(seat.id, 'seat id'));
+  return join(cfg.runsDir, assertSafeSegment(label, 'label'), assertSafeSegment(seat.id, 'seat id'));
 }
 
 /**

@@ -43,17 +43,6 @@ on:
       # Codecov reads its status and comment settings from this file.
       - 'codecov.yml'
   pull_request:
-    paths:
-      - 'src/**'
-      - 'test/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'tsconfig*.json'
-      - 'vitest.config.ts'
-      - '.github/workflows/**'
-      - 'atlas/**'
-      # Codecov reads its status and comment settings from this file.
-      - 'codecov.yml'
   workflow_dispatch:
 
 concurrency:

@@ -21,24 +21,57 @@
     "fileCounts": {
       "added": 0,
       "assigned": 0,
-      "changed": 12,
+      "changed": 17,
       "moved": 0,
-      "parts": 3,
+      "parts": 4,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "door",
+        "sentence": "CI's pull request trigger no longer names `.github/workflows/**`, `atlas/**`, `codecov.yml`, `package-lock.json`, `package.json`, `src/**`, `test/**`, `tsconfig*.json` and `vitest.config.ts`.",
+        "subjects": [
+          ".github/workflows/ci.yml"
+        ]
+      },
+      {
+        "kind": "sequence",
+        "sentence": "In src/cli.ts, `main` gained a step, `assertSafeSegment`, before `parseAcceptances`.",
+        "subjects": [
+          "src/cli.ts"
+        ]
+      },
+      {
+        "kind": "sequence",
+        "sentence": "In src/cli.ts, `main` lost a step, `createDecisionsClient`.",
+        "subjects": [
+          "src/cli.ts"
+        ]
+      },
+      {
+        "kind": "sequence",
+        "sentence": "In src/diff.ts, `diffRuns` gained a step, `isSafeSegment`, before `isHarnessReason`.",
+        "subjects": [
+          "src/diff.ts"
+        ]
+      },
+      {
+        "kind": "sequence",
+        "sentence": "And 10 more changes to the order of work.",
+        "subjects": []
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-08; 12 files changed content.",
+        "sentence": "17 files changed content, across 4 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "8ea2a0f287e88d5cff8c49430153516f5ba2f739",
-      "generatedAt": "2026-12-08T19:16:22.191Z"
+      "commit": "b3f63610ddbbdcf813f3f5adedbd5387f121c0fa",
+      "generatedAt": "2027-01-02T04:26:44.972Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [
     {
@@ -123,7 +156,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 1,
-  "commit": "b3f63610ddbbdcf813f3f5adedbd5387f121c0fa",
+  "commit": "e8e91d5d410d07301379da8ea0668b42e93fdbea",
   "defaultBranch": "main",
   "derived": "6 parts, mostly TypeScript (56 files), JavaScript (6), CSS (2), Astro (1) and shell (1). Work enters through 4 doors; the busiest is CI, which reaches 3 parts. It deploys a site to GitHub Pages. ai-playtest is a command of a private package (nothing ships it).",
   "doors": [
@@ -221,7 +254,7 @@
       ],
       "stages": [],
       "triggers": [
-        "on a pull request touching 9 paths",
+        "on a pull request",
         "on a push to main touching 9 paths",
         "or by hand"
       ]
@@ -316,7 +349,7 @@
   "edges": [],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2027-01-02T04:26:44.972Z",
+  "generatedAt": "2027-01-02T06:54:19.482Z",
   "limits": [
     "4 writes and 5 reads use paths built at run time and are not named here.",
     "2 writes go to places this repository does not track, so they are not listed as generated.",
@@ -343,8 +376,8 @@
       "files": [
         "src/personas.ts",
         "src/providers.ts",
-        "src/decisions.ts",
         "src/diff.ts",
+        "src/decisions.ts",
         "src/rescore.ts",
         "src/report.ts",
         "src/profile-report.ts"

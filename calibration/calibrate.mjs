@@ -27,6 +27,13 @@ const flag = (name) => {
   return i >= 0 ? argv[i + 1] : undefined;
 };
 const die = (msg, hint) => { process.stderr.write(`error: ${msg}\n${hint ? `hint: ${hint}\n` : ''}`); process.exit(1); };
+const isSafeSegment = (v) => typeof v === 'string' && /^[A-Za-z0-9._-]+$/.test(v) && v !== '.' && v !== '..';
+const safeLabel = (raw) => {
+  if (!isSafeSegment(raw)) {
+    die(`label "${raw}" is not usable as a directory name`, 'use letters, digits, dot, dash or underscore only');
+  }
+  return raw;
+};
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 
 const variants = readJson(path.join(HERE, 'variants.json')).variants;
@@ -63,7 +70,7 @@ if (verb === 'make') {
   }
   process.stdout.write(`wrote ${variants.length} configs to ${CONFIGS}\n`);
 } else if (verb === 'run') {
-  const label = flag('label') ?? die('run needs --label');
+  const label = safeLabel(flag('label') ?? die('run needs --label'));
   if (!existsSync(CONFIGS)) die('no configs yet', 'run `calibrate.mjs make --seats ...` first');
   const only = flag('variants')?.split(',');
   for (const file of readdirSync(CONFIGS).filter((f) => f.endsWith('.playtest.json')).sort()) {
@@ -74,7 +81,7 @@ if (verb === 'make') {
     if (r.status !== 0) process.stdout.write(`(${name} exited ${r.status}; grading uses whatever it wrote)\n`);
   }
 } else if (verb === 'grade') {
-  const label = flag('label') ?? die('grade needs --label');
+  const label = safeLabel(flag('label') ?? die('grade needs --label'));
   const lib = await import(pathToFileURL(path.join(ROOT, 'dist', 'index.js')).href).catch(() => die('dist/ not built', 'npm run build'));
   const band = flag('band') ? flag('band').split(',').map(Number) : [0.35, 0.65];
   const key = readJson(path.join(HERE, 'answer-key.json'));

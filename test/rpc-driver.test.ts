@@ -1,7 +1,9 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { spawn, type ChildProcess } from 'node:child_process';
+import { EventEmitter } from 'node:events';
 import { resolve } from 'node:path';
 import { createRpcDriver, RpcDriverError } from '../src/rpc-driver.js';
+import { waitForBridge } from '../src/rpc-launch.js';
 
 const FIXTURE = resolve(__dirname, 'fixtures', 'rpc-game.mjs');
 let child: ChildProcess | undefined;
@@ -241,4 +243,83 @@ describe('rpc launch from game.command', () => {
       hint: expect.stringMatching(/--serial/),
     });
   }, 20000);
+});
+
+describe('waitForBridge bounded incremental scanning', () => {
+  class FakeStream extends EventEmitter {
+    encoding: string | undefined;
+    resumed = false;
+    setEncoding(enc: string) { this.encoding = enc; return this; }
+    resume() { this.resumed = true; return this; }
+  }
+
+  function fakeChild() {
+    const proc = new EventEmitter() as EventEmitter & { stdout: FakeStream; stderr: FakeStream };
+    proc.stdout = new FakeStream();
+    proc.stderr = new FakeStream();
+    return proc;
+  }
+
+  it('finds PLAYTEST_BRIDGE_PORT split across stdout chunks and detaches listeners after settling', async () => {
+    const proc = fakeChild();
+    const pending = waitForBridge(proc as unknown as ChildProcess, 9999, 5_000);
+    proc.stdout.emit('data', 'booting engine...\nPLAYTEST_BRIDGE_PO');
+    proc.stdout.emit('data', 'RT=45678\nready\n');
+    await expect(pending).resolves.toBe(45678);
+    expect(proc.stdout.listenerCount('data')).toBe(0);
+    expect(proc.stderr.listenerCount('data')).toBe(0);
+    expect(proc.listenerCount('error')).toBe(0);
+    expect(proc.listenerCount('exit')).toBe(0);
+    expect(proc.stdout.resumed).toBe(true);
+    expect(proc.stderr.resumed).toBe(true);
+  });
+
+  it('finds PLAYTEST_BRIDGE_PORT split across stderr chunks', async () => {
+    const proc = fakeChild();
+    const pending = waitForBridge(proc as unknown as ChildProcess, 9999, 5_000);
+    proc.stderr.emit('data', 'PLAYTEST_BRIDGE_');
+    proc.stderr.emit('data', 'PORT=45679\n');
+    await expect(pending).resolves.toBe(45679);
+    expect(proc.stderr.listenerCount('data')).toBe(0);
+    expect(proc.stderr.resumed).toBe(true);
+  });
+
+  it('scans 4 MiB of chunked stdout in linear time without quadratic rescanning', async () => {
+    const proc = fakeChild();
+    const pending = waitForBridge(proc as unknown as ChildProcess, 9999, 5_000);
+    const chunk = 'x'.repeat(4_096);
+    const t0 = Date.now();
+    for (let i = 0; i < 1_024; i++) {
+      proc.stdout.emit('data', chunk);
+    }
+    proc.stdout.emit('data', '\nPLAYTEST_BRIDGE_PORT=51234\n');
+    await expect(pending).resolves.toBe(51234);
+    expect(Date.now() - t0).toBeLessThan(2_000);
+    expect(proc.stdout.listenerCount('data')).toBe(0);
+  });
+
+  it('falls back to fallbackPort on timeout and detaches listeners', async () => {
+    const proc = fakeChild();
+    await expect(waitForBridge(proc as unknown as ChildProcess, 7777, 25)).resolves.toBe(7777);
+    expect(proc.stdout.listenerCount('data')).toBe(0);
+    expect(proc.stderr.listenerCount('data')).toBe(0);
+    expect(proc.stdout.resumed).toBe(true);
+    expect(proc.stderr.resumed).toBe(true);
+  });
+
+  it('rejects with bounded tail on early exit and on spawn error', async () => {
+    const proc1 = fakeChild();
+    const p1 = waitForBridge(proc1 as unknown as ChildProcess, 7777, 5_000);
+    proc1.stderr.emit('data', 'A'.repeat(10_000) + 'TAIL_MARKER');
+    proc1.emit('exit', 1);
+    const err1 = await p1.catch((e: unknown) => e);
+    expect(err1).toBeInstanceOf(RpcDriverError);
+    expect((err1 as RpcDriverError).message).toContain('TAIL_MARKER');
+    expect((err1 as RpcDriverError).message.length).toBeLessThan(4_500);
+
+    const proc2 = fakeChild();
+    const p2 = waitForBridge(proc2 as unknown as ChildProcess, 7777, 5_000);
+    proc2.emit('error', new Error('ENOENT'));
+    await expect(p2).rejects.toThrow(/could not start the game: ENOENT/);
+  });
 });

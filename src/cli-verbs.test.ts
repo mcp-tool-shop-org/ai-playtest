@@ -6,6 +6,8 @@ import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { main } from './cli.js';
+import { ConfigError, assertSafeSegment, validatePersonas } from './config.js';
+import { readRun, listRunSiblings, writeAggregateFromRuns } from './report.js';
 
 class Exit extends Error {
   constructor(readonly code: number) { super(`exit ${code}`); }
@@ -259,4 +261,65 @@ describe('persona profiles', () => {
     expect(await exitCode(['run', cfg, '--label', 'p3', '--profile', 'scientific', '--personas', 'briefed', '--serial', '--seats', 'a'])).toBe(0);
     expect(out).toContain('note: briefed left out');
   }, 60_000);
+});
+
+describe('label and seat path traversal guards', () => {
+  it('assertSafeSegment accepts safe names and rejects traversal segments', () => {
+    expect(assertSafeSegment('run-01_v1.2', 'label')).toBe('run-01_v1.2');
+    for (const bad of ['../escape', '..\\escape', 'a/b', '.', '..', '']) {
+      expect(() => assertSafeSegment(bad, 'label')).toThrow(ConfigError);
+    }
+  });
+
+  it('rejects traversal --base and --head on diff without writing outside runsDir', async () => {
+    const cfg = await config();
+    await seat('v1', 'a', true);
+    const sibling = join(root, 'outside');
+    await mkdir(sibling, { recursive: true });
+    expect(await exitCode(['diff', cfg, '--base', '../outside', '--head', 'v1'])).toBe(2);
+    expect(err).toMatch(/not usable as a directory name/);
+    err = '';
+    expect(await exitCode(['diff', cfg, '--base', 'v1', '--head', '../outside'])).toBe(2);
+    expect(err).toMatch(/not usable as a directory name/);
+    expect(existsSync(join(sibling, 'DIFF-v1.md'))).toBe(false);
+  });
+
+  it('rejects traversal --label on report, score, and run with exit 2', async () => {
+    const cfg = await config({ scorers: [{ kind: 'jev' }] });
+    process.env.OPENROUTER_API_KEY = 'sk-or-TEST';
+    for (const verb of ['report', 'score', 'run'] as const) {
+      err = '';
+      expect(await exitCode([verb, cfg, '--label', '../escape'])).toBe(2);
+      expect(err).toMatch(/not usable as a directory name/);
+    }
+    expect(existsSync(join(root, 'escape'))).toBe(false);
+  });
+
+  it('skips a seat directory whose meta.json carries a traversal seat.id', async () => {
+    const runDir = join(root, 'runs', 'v1');
+    const dir = join(runDir, 'bad-seat');
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, 'meta.json'), JSON.stringify({
+      seat: { id: '../../outside', family: 'alpha', model: 'm' },
+      turnsPlayed: 3,
+      endedBy: 'turns',
+    }));
+    const seats = await readRun(runDir);
+    expect(seats).toHaveLength(0);
+    expect(seats.skipped).toEqual([{ name: 'bad-seat', why: 'missing seat' }]);
+  });
+
+  it('rejects traversal labels in listRunSiblings, writeAggregateFromRuns, and validatePersonas', async () => {
+    await expect(listRunSiblings(join(root, 'runs'), '../escape')).rejects.toBeInstanceOf(ConfigError);
+    await expect(
+      writeAggregateFromRuns('g', join(root, 'runs', 'agg'), '../escape', ['cost'], [], join(root, 'runs')),
+    ).rejects.toBeInstanceOf(ConfigError);
+    await expect(
+      writeAggregateFromRuns('g', join(root, 'runs', 'agg'), 'agg', ['cost'], ['../escape'], join(root, 'runs')),
+    ).rejects.toBeInstanceOf(ConfigError);
+    expect(() => validatePersonas({
+      profile: 'custom',
+      add: [{ id: '../evil', brief: 'Explore everything.', target: { signal: 'share:look', direction: 'high' } }],
+    })).toThrow(ConfigError);
+  });
 });

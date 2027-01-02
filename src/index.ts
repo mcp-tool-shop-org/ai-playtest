@@ -1,4 +1,4 @@
-export { loadConfig, loadSeatsFile, validateConfig, validateSeats, resolveEnv, ConfigError, isSafeSegment, VERSION, SCHEMA_VERSION } from './config.js';
+export { loadConfig, loadSeatsFile, validateConfig, validateSeats, resolveEnv, ConfigError, isSafeSegment, assertSafeSegment, VERSION, SCHEMA_VERSION } from './config.js';
 export type { PlaytestConfig, GameConfig, Seat, Criterion } from './config.js';
 export { validateVerifiers } from './config.js';
 export { createOpenRouterClient, OpenRouterError } from './openrouter.js';
