@@ -443,33 +443,48 @@ export async function runSeat(cfg: PlaytestConfig, seat: Seat, opts: RunOptions)
       || (endedBy === 'error' && evidence.length > 0);
     if (shouldJudge) {
       const outcome = { endedBy, turnsPlayed: playerTurns.length, error };
-      // The author's own reading is kept, but as TESTIMONY -- a first-person
-      // account of where it was confused and what it tried. It is not the score.
-      try {
-        crit = await critique(opts.client, seat.model, cfg.criteria, evidence, { outcome });
-      } catch (err) {
-        critiqueError = formatErr(err);
-        if (err instanceof CritiqueError && err.raw !== undefined) critiqueRaw = err.raw;
-      }
-      // The score comes from families that did not write this transcript.
-      const requested = cfg.panelSize;
-      const otherFamily = cfg.seats.some((s) => s.family !== seat.family);
-      if (requested === 0) {
-        panel = aggregatePanel([], [], cfg.criteria, { requested: 0 });
-      } else if (!otherFamily) {
-        panel = null;
-      } else {
+      // All three judging stages read the same immutable transcript and outcome,
+      // so run author testimony, cross-family jury, and probability scorers in parallel.
+      const authorTask = async (): Promise<{ crit: Critique | null; critiqueError?: string; critiqueRaw?: string }> => {
+        // The author's own reading is kept, but as TESTIMONY -- a first-person
+        // account of where it was confused and what it tried. It is not the score.
+        try {
+          return { crit: await critique(opts.client, seat.model, cfg.criteria, evidence, { outcome }) };
+        } catch (err) {
+          return {
+            crit: null,
+            critiqueError: formatErr(err),
+            ...(err instanceof CritiqueError && err.raw !== undefined ? { critiqueRaw: err.raw } : {}),
+          };
+        }
+      };
+
+      const panelTask = async (): Promise<PanelVerdict | null> => {
+        // The score comes from families that did not write this transcript.
+        const requested = cfg.panelSize;
+        const otherFamily = cfg.seats.some((s) => s.family !== seat.family);
+        if (requested === 0) return aggregatePanel([], [], cfg.criteria, { requested: 0 });
+        if (!otherFamily) return null;
         const jurors = pickJurors(cfg.seats, seat, requested);
         const critiques = await Promise.all(jurors.map((juror) =>
           critiqueJuror(opts.client, juror, cfg.criteria, evidence, outcome)));
-        panel = aggregatePanel(jurors, critiques, cfg.criteria, { requested });
-      }
-      // Probability judges read the same evidence. A failure is recorded on the
-      // result and never fails the seat: they are a second opinion.
-      if (cfg.scorers.length > 0) {
-        scores = await Promise.all(cfg.scorers.map((sc) =>
+        return aggregatePanel(jurors, critiques, cfg.criteria, { requested });
+      };
+
+      const scorersTask = async (): Promise<ScorerResult[] | undefined> => {
+        // Probability judges read the same evidence. A failure is recorded on the
+        // result and never fails the seat: they are a second opinion.
+        if (cfg.scorers.length === 0) return undefined;
+        return Promise.all(cfg.scorers.map((sc) =>
           createScorer(sc, { decisions: opts.decisions }).score({ evidence, criteria: cfg.criteria, outcome })));
-      }
+      };
+
+      const [author, nextPanel, nextScores] = await Promise.all([authorTask(), panelTask(), scorersTask()]);
+      crit = author.crit;
+      critiqueError = author.critiqueError;
+      critiqueRaw = author.critiqueRaw;
+      panel = nextPanel;
+      scores = nextScores;
     } else {
       // A session where the player never moved used to produce a full, confident
       // verdict over a transcript containing only the runner's own quit input.

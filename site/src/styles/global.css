@@ -1,3 +1,18 @@
 @import "tailwindcss";
 @import "@mcptoolshop/site-theme/styles/theme.css";
 @source "../../node_modules/@mcptoolshop/site-theme";
+
+/* WCAG 2.2 SC 1.4.10 Reflow (320px): prevent CSS Grid items (e.g. CodeCardGrid)
+   and wide code/table blocks from overflowing the viewport horizontally. */
+.grid > * {
+  min-width: 0;
+}
+
+pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.overflow-hidden:has(> table) {
+  overflow-x: auto;
+}

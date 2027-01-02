@@ -100,6 +100,32 @@ const KNOWN_FLAGS = new Set([
 ]);
 const KNOWN_VERBS = new Set(['run', 'report', 'check', 'score', 'diff']);
 
+/** Default cap on concurrent persona or --runs sweeps when --serial is omitted. */
+export const DEFAULT_RUN_CONCURRENCY = 4;
+
+/**
+ * Run async work over `items` with at most `concurrency` tasks in flight,
+ * preserving input order in the returned array.
+ */
+export async function mapWithConcurrency<T, R>(
+  items: readonly T[],
+  concurrency: number,
+  fn: (item: T, index: number) => Promise<R>,
+): Promise<R[]> {
+  if (items.length === 0) return [];
+  const limit = Math.max(1, Math.min(Math.floor(concurrency), items.length));
+  const results = new Array<R>(items.length);
+  let next = 0;
+  const worker = async (): Promise<void> => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i], i);
+    }
+  };
+  await Promise.all(Array.from({ length: limit }, () => worker()));
+  return results;
+}
+
 /**
  * Monotonic heartbeat writer (`step_000000.json`, `step_000001.json`, ...) so
  * long multi-seat runs on remote GPU runners (`colab-runner`) report steady
@@ -436,17 +462,18 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
     process.stdout.write('note: local seats share one GPU; --serial keeps the daemon from swapping models between seats every turn\n');
   }
 
+  const serial = argv.includes('--serial');
   const resume = argv.includes('--resume');
+  const runConcurrency = serial || cfg.driver.kind === 'rpc' ? 1 : DEFAULT_RUN_CONCURRENCY;
   const progressDir = flag(argv, '--progress-dir') ?? (process.env.AI_PLAYTEST_PROGRESS_DIR?.trim() || undefined);
   const tick = createProgressWriter(progressDir);
-  let activeLabel = label;
 
   process.stdout.write(`${cfg.name}: ${(seats ?? cfg.seats.map((s) => s.id)).join(', ')} × ${cfg.turns} turns × ${runCount} run${runCount === 1 ? '' : 's'} → ${join(cfg.runsDir, label)}\n`);
   if (runCount !== 1) process.stdout.write(`${summarizeRuns([], runCount).warning}\n`);
   tick('start', { label, seats: seats ?? cfg.seats.map((s) => s.id), turns: cfg.turns, resume });
-  const onTurn = (seat: { id: string }, t: { turn: number; reason: string; ms: number; input: string }) => {
+  const makeOnTurn = (runLabel: string) => (seat: { id: string }, t: { turn: number; reason: string; ms: number; input: string }) => {
     process.stdout.write(`  [${seat.id}] t${t.turn} (${t.reason}, ${t.ms}ms) > ${t.input}\n`);
-    tick('turn', { label: activeLabel, seat: seat.id, turn: t.turn, reason: t.reason, ms: t.ms });
+    tick('turn', { label: runLabel, seat: seat.id, turn: t.turn, reason: t.reason, ms: t.ms });
   };
   const onSeatDone = (r: SeatResult) => {
     process.stdout.write(formatSeatDone(r));
@@ -455,35 +482,33 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   try {
     const criterionIds = cfg.criteria.map((c) => c.id);
     if (profile) {
-      for (const n of profile.notes) process.stdout.write(`note: ${n}
-`);
+      for (const n of profile.notes) process.stdout.write(`note: ${n}\n`);
       await saveProfile(cfg.runsDir, label, profile);
-      let anyVerdict = false;
-      let anyPlayOk = false;
-      for (const p of profile.personas) {
+      const personaRuns = await mapWithConcurrency(profile.personas, runConcurrency, async (p) => {
         const runLabel = personaLabel(label, p.id);
-        activeLabel = runLabel;
-        process.stdout.write(`-- persona ${p.id} (${runLabel})
-`);
+        process.stdout.write(`-- persona ${p.id} (${runLabel})\n`);
         const results = await runAll({ ...cfg, persona: composePersona(cfg.persona, p, profile.briefing) }, {
-          label: runLabel, client, decisions, seats, parallel: !argv.includes('--serial'), resume, onTurn, onSeatDone,
+          label: runLabel, client, decisions, seats, parallel: !serial, resume, onTurn: makeOnTurn(runLabel), onSeatDone,
         });
         await writeReport(`${cfg.name} (${p.id})`, join(cfg.runsDir, runLabel), runLabel, criterionIds);
+        return results;
+      });
+      let anyVerdict = false;
+      let anyPlayOk = false;
+      for (const results of personaRuns) {
         notePlayFailures(results);
         if (results.some((r) => hasVerdict(r))) anyVerdict = true;
         if (results.some((r) => r.endedBy !== 'error')) anyPlayOk = true;
       }
       const { path, result } = await writeProfileReport(cfg.name, cfg.runsDir, label, profile);
       const judged = result.personas.filter((x) => x.target);
-      process.stdout.write(`personas: ${judged.filter((x) => x.verdict === 'distinct').length}/${judged.length} played distinctly; ${path}
-`);
+      process.stdout.write(`personas: ${judged.filter((x) => x.verdict === 'distinct').length}/${judged.length} played distinctly; ${path}\n`);
       tick('done', { label, mode: 'profile' });
       if (!anyVerdict) fail(4, 'no seat produced a verdict for any persona');
       if (!anyPlayOk) fail(4, 'every seat failed for every persona');
     } else if (runCount === 1) {
-      activeLabel = label;
       const results = await runAll(cfg, {
-        label, client, decisions, seats, parallel: !argv.includes('--serial'), resume, onTurn, onSeatDone,
+        label, client, decisions, seats, parallel: !serial, resume, onTurn: makeOnTurn(label), onSeatDone,
       });
       if (results.length === 0) fail(4, 'no seats ran', 'check --seats against the config seat ids, not families');
       const path = await writeReport(cfg.name, join(cfg.runsDir, label), label, criterionIds);
@@ -494,18 +519,21 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       const failed = results.filter((r) => r.endedBy === 'error');
       if (failed.length === results.length) fail(4, 'every seat failed', failed[0]?.error);
     } else {
+      const runIndices = Array.from({ length: runCount }, (_, idx) => idx + 1);
+      const allRuns = await mapWithConcurrency(runIndices, runConcurrency, async (i) => {
+        const runLabel = `${label}-r${String(i).padStart(2, '0')}`;
+        process.stdout.write(`-- run ${i}/${runCount} (${runLabel})\n`);
+        const results = await runAll(cfg, {
+          label: runLabel, client, decisions, seats, parallel: !serial, resume, onTurn: makeOnTurn(runLabel), onSeatDone,
+        });
+        await writeReport(cfg.name, join(cfg.runsDir, runLabel), runLabel, criterionIds);
+        return { runLabel, results };
+      });
       const successes = Object.fromEntries(criterionIds.map((id) => [id, 0]));
       const worstOfN: Array<{ run: string; alive: number; of: number }> = [];
       let anyVerdict = false;
       let anyPlayOk = false;
-      for (let i = 1; i <= runCount; i++) {
-        const runLabel = `${label}-r${String(i).padStart(2, '0')}`;
-        activeLabel = runLabel;
-        process.stdout.write(`-- run ${i}/${runCount} (${runLabel})\n`);
-        const results = await runAll(cfg, {
-          label: runLabel, client, decisions, seats, parallel: !argv.includes('--serial'), resume, onTurn, onSeatDone,
-        });
-        await writeReport(cfg.name, join(cfg.runsDir, runLabel), runLabel, criterionIds);
+      for (const { runLabel, results } of allRuns) {
         if (results.length === 0) continue;
         notePlayFailures(results);
         if (results.some((r) => hasVerdict(r))) anyVerdict = true;
