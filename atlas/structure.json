@@ -13,11 +13,11 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "1aad4223142388725b4cdcf3b8d1c89aa7fbd3e5a36a104069c92424513e1c60",
+          "hash": "a22c0be7b9732a192fd9e7fe622cbaa8d009a65d1be0f67832822c2377b397c8",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "78cf0227acbd8f911bb4ed57f525078e8f087ad70219b0f6abebc98d43ad860e",
+          "hash": "13c7d32122bf93e1d803ac1ab214d64ad72b7a70ccd4e88397bb5fc81cbe918c",
           "path": ".github/workflows/pages.yml"
         },
         {
@@ -4758,7 +4758,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "198a928a2f632147b4b043cd8167e26ebbe8cb12e273f2aa59362cf4b34bded8",
+          "hash": "a0372be6bed98050009eabae1de133d041b03140a78f31bbd395492fdc5d1a6e",
           "importNames": [
             {
               "form": "import",
@@ -5587,6 +5587,26 @@
       ],
       "elsewhere": [],
       "file": ".github/workflows/pages.yml",
+      "gated": [
+        {
+          "jobs": [
+            "build",
+            "deploy"
+          ],
+          "pushes": false,
+          "sends": [
+            "deploysPages"
+          ],
+          "stages": [],
+          "when": {
+            "branches": [
+              "main"
+            ],
+            "byHand": true,
+            "event": "push"
+          }
+        }
+      ],
       "jobs": [
         {
           "basis": "declared",
@@ -5674,7 +5694,7 @@
       "runsCount": 2,
       "secrets": [],
       "sends": {
-        "deploysPages": true,
+        "deploysPages": false,
         "dispatchesTo": [],
         "opensIssues": false,
         "opensIssuesOnFailure": false,
@@ -5685,6 +5705,16 @@
       },
       "stages": [],
       "triggers": [
+        {
+          "branches": [
+            "main"
+          ],
+          "event": "pull_request",
+          "paths": [
+            ".github/workflows/pages.yml",
+            "site/**"
+          ]
+        },
         {
           "branches": [
             "main"
@@ -5831,7 +5861,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "3676fdfd288d238a2968d25bc0311ef527a71ce3",
+    "commit": "fddbee09cac03905c6b294aae8865c4bbae928b4",
     "tracked": 120
   },
   "landings": [
