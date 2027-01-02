@@ -19,9 +19,9 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 1,
+      "added": 0,
       "assigned": 0,
-      "changed": 1,
+      "changed": 3,
       "moved": 0,
       "parts": 2,
       "removed": 0,
@@ -30,21 +30,20 @@
     "items": [
       {
         "kind": "door",
-        "sentence": "CI now also runs test/rescore.test.ts.",
+        "sentence": "Deploy site to GitHub Pages now also starts on a pull request to main touching 2 paths.",
         "subjects": [
-          ".github/workflows/ci.yml",
-          "test/rescore.test.ts"
+          ".github/workflows/pages.yml"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "1 file added and 1 changed content, across 2 parts.",
+        "sentence": "3 files changed content, across 2 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "9cc94bf6d9132d42a9a21ef75518acd14dc3c5cd",
-      "generatedAt": "2027-01-02T09:20:02.098Z"
+      "commit": "3676fdfd288d238a2968d25bc0311ef527a71ce3",
+      "generatedAt": "2027-01-02T13:01:11.132Z"
     },
     "unchanged": false
   },
@@ -131,7 +130,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 1,
-  "commit": "3676fdfd288d238a2968d25bc0311ef527a71ce3",
+  "commit": "fddbee09cac03905c6b294aae8865c4bbae928b4",
   "defaultBranch": "main",
   "derived": "6 parts, mostly TypeScript (57 files), JavaScript (6), CSS (2), Astro (1) and shell (1). Work enters through 4 doors; the busiest is CI, which reaches 3 parts. It deploys a site to GitHub Pages. ai-playtest is a command of a private package (nothing ships it).",
   "doors": [
@@ -258,10 +257,11 @@
       "runsCount": 2,
       "runsMore": 0,
       "sends": [
-        "deploys the site"
+        "deploys the site on a push to main or by hand"
       ],
       "stages": [],
       "triggers": [
+        "on a pull request to main touching 2 paths",
         "on a push to main touching 2 paths",
         "or by hand"
       ]
@@ -325,7 +325,7 @@
   "edges": [],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2027-01-02T13:01:11.132Z",
+  "generatedAt": "2027-01-02T14:38:51.446Z",
   "limits": [
     "4 writes and 5 reads use paths built at run time and are not named here.",
     "2 writes go to places this repository does not track, so they are not listed as generated.",

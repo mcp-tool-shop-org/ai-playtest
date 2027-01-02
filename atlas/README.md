@@ -1,20 +1,20 @@
 # ai-playtest: how it works
 
-Mapped at 2027-01-02 from commit 3676fdf by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit fddbee0 by Atlas 1.28.0.
 
 ## What this is
 
 6 parts, mostly TypeScript (57 files), JavaScript (6), CSS (2), Astro (1) and shell (1). Work enters through 4 doors; the busiest is CI, which reaches 3 parts. It deploys a site to GitHub Pages. ai-playtest is a command of a private package (nothing ships it).
 
-## What changed since 2027-01-02 (9cc94bf)
+## What changed since 2027-01-02 (3676fdf)
 
-- CI now also runs test/rescore.test.ts.
-- 1 file added and 1 changed content, across 2 parts.
+- Deploy site to GitHub Pages now also starts on a pull request to main touching 2 paths.
+- 3 files changed content, across 2 parts.
 
 ## What comes in
 
 1. **CI.** On a pull request; on a push to main touching 9 paths; or by hand. Runs src/cli-verbs.test.ts, src/cli.test.ts, src/coverage.test.ts and 24 more; builds src/calibration.ts, src/cli.ts, src/config.ts and 24 more; checks CHANGELOG.md, LICENSE and src/.
-2. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
+2. **Deploy site to GitHub Pages.** On a pull request to main touching 2 paths; on a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
 3. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`47 3 * * 4`), Thursday at 03:47 UTC; or by hand. Runs no file this map can see.
 4. **ai-playtest** (a command of a private package, which nothing ships). Runs src/cli.ts.
 
@@ -29,7 +29,7 @@ CI writes nothing this map can see.
 
 ## The other doors
 
-**Deploy site to GitHub Pages** runs site/astro.config.mjs and site/src/, and deploys the site.
+**Deploy site to GitHub Pages** runs site/astro.config.mjs and site/src/, and deploys the site on a push to main or by hand.
 
 **OpenSSF Scorecard** runs no file this map can see and uploads a SARIF report to code scanning.
 
