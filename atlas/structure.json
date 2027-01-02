@@ -979,14 +979,14 @@
                   "branch": "verb === 'score'",
                   "inner": [
                     {
-                      "line": 43,
+                      "line": 96,
                       "name": "fitText",
                       "target": {
                         "file": "src/scorers.ts"
                       }
                     },
                     {
-                      "line": 44,
+                      "line": 97,
                       "name": "createScorer",
                       "target": {
                         "file": "src/scorers.ts"
@@ -3793,10 +3793,10 @@
             {
               "in": "rescoreRun",
               "kind": "catch",
-              "line": 37
+              "line": 76
             }
           ],
-          "hash": "3d0f6157042bc915733c28f29b804d0e11d68a72947a69bcf03f877954db44ba",
+          "hash": "87cb4f5bec7588a0f16b5377de70c7670f42232309512887a491a1159af48254",
           "importsFiles": [
             "src/config.ts",
             "src/decisions.ts",
@@ -3807,14 +3807,14 @@
             {
               "calls": [
                 {
-                  "line": 43,
+                  "line": 96,
                   "name": "fitText",
                   "target": {
                     "file": "src/scorers.ts"
                   }
                 },
                 {
-                  "line": 44,
+                  "line": 97,
                   "name": "createScorer",
                   "target": {
                     "file": "src/scorers.ts"
@@ -4400,7 +4400,7 @@
       "testRunners": [
         "vitest"
       ],
-      "testedBy": 26,
+      "testedBy": 27,
       "unresolvedSites": 0
     },
     {
@@ -4758,6 +4758,53 @@
           "testFramework": "vitest"
         },
         {
+          "hash": "198a928a2f632147b4b043cd8167e26ebbe8cb12e273f2aa59362cf4b34bded8",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "beforeAll"
+                },
+                {
+                  "name": "afterAll"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "src/config.ts",
+            "src/rescore.ts",
+            "src/decisions.ts"
+          ],
+          "importsFiles": [
+            "src/config.ts",
+            "src/decisions.ts",
+            "src/rescore.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "test/rescore.test.ts",
+          "testFramework": "vitest"
+        },
+        {
           "hash": "e1769ff41ef2e151b6b48c0903f4067648455a1b278a21d5460212cadad2f522",
           "importNames": [
             {
@@ -5029,7 +5076,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 8
+          "files": 9
         }
       ],
       "readers": [],
@@ -5439,6 +5486,13 @@
         {
           "job": "verify",
           "matched": true,
+          "path": "test/rescore.test.ts",
+          "runKind": "executes",
+          "via": "tsc tsconfig.test.json"
+        },
+        {
+          "job": "verify",
+          "matched": true,
           "path": "test/rpc-driver.test.ts",
           "runKind": "executes",
           "via": "tsc tsconfig.test.json"
@@ -5451,7 +5505,7 @@
           "via": "tsc tsconfig.test.json"
         }
       ],
-      "runsCount": 56,
+      "runsCount": 57,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -5467,7 +5521,7 @@
       "tests": [
         {
           "config": "vitest.config.ts",
-          "files": 26,
+          "files": 27,
           "job": "verify",
           "runner": "vitest",
           "step": "Verify (typecheck + tests)",
@@ -5777,8 +5831,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "9cc94bf6d9132d42a9a21ef75518acd14dc3c5cd",
-    "tracked": 119
+    "commit": "3676fdfd288d238a2968d25bc0311ef527a71ce3",
+    "tracked": 120
   },
   "landings": [
     {
@@ -6164,7 +6218,7 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 30,
+  "testFiles": 31,
   "unassigned": [
     {
       "hash": "c129ecffad48d686697166c48617cbd6e3721c7d59643b5de3428f996a3cb6cd",
@@ -6176,9 +6230,6 @@
     },
     {
       "hash": "b37bc60cea2099332ad923b4d2b9864231788dfb026c8c2a5363b4575c24c738",
-      "importsFiles": [
-        "src/index.ts"
-      ],
       "path": "calibration/calibrate.mjs"
     },
     {
