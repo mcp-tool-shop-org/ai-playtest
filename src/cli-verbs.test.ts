@@ -5,7 +5,7 @@ import { mkdtemp, rm, mkdir, writeFile, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { main } from './cli.js';
+import { main, mapWithConcurrency, DEFAULT_RUN_CONCURRENCY } from './cli.js';
 import { ConfigError, assertSafeSegment, validatePersonas } from './config.js';
 import { readRun, listRunSiblings, writeAggregateFromRuns } from './report.js';
 
@@ -322,4 +322,126 @@ describe('label and seat path traversal guards', () => {
       add: [{ id: '../evil', brief: 'Explore everything.', target: { signal: 'share:look', direction: 'high' } }],
     })).toThrow(ConfigError);
   });
+});
+
+describe('bounded concurrent multi-run and persona execution', () => {
+  const ECHO = join(process.cwd(), 'test', 'fixtures', 'echo-game.mjs');
+  const critique = JSON.stringify({
+    alive: true,
+    summary: 'It answers.',
+    criteria: [{ id: 'cost', met: true, evidence: 'ok', turn: 1 }],
+    highlights: [],
+    deadSpots: [],
+    confusions: [],
+    wouldPlayAgain: true,
+  });
+
+  it('mapWithConcurrency bounds in-flight work and preserves input order', async () => {
+    expect(await mapWithConcurrency([], 4, async (x: number) => x)).toEqual([]);
+    let inFlight = 0;
+    let maxInFlight = 0;
+    const delays = [30, 5, 25, 1, 15, 2];
+    const out = await mapWithConcurrency(delays, 2, async (ms, idx) => {
+      inFlight++;
+      maxInFlight = Math.max(maxInFlight, inFlight);
+      await new Promise((r) => setTimeout(r, ms));
+      inFlight--;
+      return `${idx}:${ms}`;
+    });
+    expect(maxInFlight).toBe(2);
+    expect(out).toEqual(['0:30', '1:5', '2:25', '3:1', '4:15', '5:2']);
+
+    let serialMax = 0;
+    let serialNow = 0;
+    await mapWithConcurrency([1, 2, 3], 1, async (n) => {
+      serialNow++;
+      serialMax = Math.max(serialMax, serialNow);
+      await new Promise((r) => setTimeout(r, 5));
+      serialNow--;
+      return n;
+    });
+    expect(serialMax).toBe(1);
+    expect(DEFAULT_RUN_CONCURRENCY).toBeGreaterThanOrEqual(2);
+  });
+
+  it('runs --runs N concurrently by default and preserves aggregate order, while --serial stays sequential', async () => {
+    const cfg = await config({
+      game: {
+        command: process.execPath,
+        args: [ECHO],
+        promptPatterns: ['What do you do\\?\\s*$', 'Character name:\\s*$'],
+        promptQuietMs: 100,
+        idleQuietMs: 1500,
+        screenTimeoutMs: 20000,
+      },
+      setup: [{ match: 'Character name:\\s*$', answer: 'Wren' }],
+      turns: 1,
+      panelSize: 0,
+    });
+
+    let inFlight = 0;
+    let maxInFlight = 0;
+    vi.stubGlobal('fetch', async (_url: string, init: { body: string }) => {
+      inFlight++;
+      maxInFlight = Math.max(maxInFlight, inFlight);
+      await new Promise((r) => setTimeout(r, 40));
+      inFlight--;
+      const body = JSON.parse(init.body) as { messages: Array<{ role: string; content: string }> };
+      const all = body.messages.map((m) => m.content).join(' ');
+      const content = all.includes('"alive"') ? critique : 'look';
+      return {
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({ message: { content }, done_reason: 'stop', prompt_eval_count: 20 }),
+      };
+    });
+
+    expect(await exitCode(['run', cfg, '--label', 'sweep-par', '--runs', '3', '--seats', 'a'])).toBe(0);
+    expect(maxInFlight).toBeGreaterThan(1);
+    const agg = JSON.parse(await readFile(join(root, 'runs', 'sweep-par', 'REPORT.json'), 'utf8'));
+    expect(agg.worstOfN.map((w: { run: string }) => w.run)).toEqual(['sweep-par-r01', 'sweep-par-r02', 'sweep-par-r03']);
+
+    maxInFlight = 0;
+    expect(await exitCode(['run', cfg, '--label', 'sweep-ser', '--runs', '2', '--seats', 'a', '--serial'])).toBe(0);
+    expect(maxInFlight).toBe(1);
+  }, 60_000);
+
+  it('runs persona profiles concurrently when --serial is omitted', async () => {
+    const cfg = await config({
+      game: {
+        command: process.execPath,
+        args: [ECHO],
+        promptPatterns: ['What do you do\\?\\s*$', 'Character name:\\s*$'],
+        promptQuietMs: 100,
+        idleQuietMs: 1500,
+        screenTimeoutMs: 20000,
+      },
+      setup: [{ match: 'Character name:\\s*$', answer: 'Wren' }],
+      turns: 1,
+      panelSize: 0,
+    });
+
+    let inFlight = 0;
+    let maxInFlight = 0;
+    vi.stubGlobal('fetch', async (_url: string, init: { body: string }) => {
+      inFlight++;
+      maxInFlight = Math.max(maxInFlight, inFlight);
+      await new Promise((r) => setTimeout(r, 40));
+      inFlight--;
+      const body = JSON.parse(init.body) as { messages: Array<{ role: string; content: string }> };
+      const all = body.messages.map((m) => m.content).join(' ');
+      let content = 'wait';
+      if (all.includes('"alive"')) content = critique;
+      else if (all.includes('Talk to everyone')) content = 'talk to the priest';
+      return {
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({ message: { content }, done_reason: 'stop', prompt_eval_count: 20 }),
+      };
+    });
+
+    expect(await exitCode(['run', cfg, '--label', 'prof-par', '--profile', 'player', '--personas', 'reader,tinkerer', '--seats', 'a'])).toBe(0);
+    expect(maxInFlight).toBeGreaterThan(1);
+    expect(existsSync(join(root, 'runs', 'prof-par', 'PERSONAS.md'))).toBe(true);
+  }, 60_000);
 });

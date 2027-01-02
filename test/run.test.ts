@@ -12,6 +12,7 @@ import { createOpenRouterClient } from '../src/openrouter.js';
 import type { ChatClient } from '../src/openrouter.js';
 import type { GameProcess, Screen } from '../src/stdio-game.js';
 import { createStdioDriver } from '../src/stdio-driver.js';
+import type { DecisionsClient } from '../src/decisions.js';
 import { PtyUnavailableError } from '../src/pty-driver.js';
 
 const FIXTURE = resolve(__dirname, 'fixtures', 'echo-game.mjs');
@@ -882,4 +883,149 @@ describe('cross-family jury', () => {
     expect(md).toContain('No cross-family jury');
     expect(md).toContain('self-judged');
   }, 30000);
+
+  it('runs author critique, cross-family jury, and probability scorers concurrently', async () => {
+    const cfg = validateConfig({
+      name: 'concurrent-judge',
+      game: {
+        command: process.execPath, args: [FIXTURE],
+        promptPatterns: ['What do you do\\?\\s*$', 'Character name:\\s*$'],
+        promptQuietMs: 50, idleQuietMs: 1000, screenTimeoutMs: 10_000, quitInputs: ['quit'],
+      },
+      seats: [
+        { id: 'a', family: 'alpha', model: 'fake/alpha' },
+        { id: 'b', family: 'beta', model: 'fake/beta' },
+      ],
+      turns: 1,
+      persona: 'You are a curious wanderer who wants to see what the world does when poked.',
+      criteria: [{ id: 'ambush', check: 'an ambush headline appeared' }],
+      scorers: [{ kind: 'jev' }],
+      runsDir,
+    }, runsDir);
+
+    const obs: Observation = {
+      text: 'A quiet square.\nWhat do you do?',
+      reason: 'prompt',
+      done: false,
+      exitCode: null,
+      actions: { kind: 'free-text' },
+    };
+    const fakeDriver: Driver = {
+      modality: 'stdio',
+      diagnostics: '',
+      async start() { return obs; },
+      async step() { return { ...obs, text: 'You look around.', reason: 'exit', done: true, exitCode: 0 }; },
+      async stop() {},
+    };
+
+    // A 3-way barrier: none of author critique, jury critique, or probability scorer
+    // resolves until all 3 have entered simultaneously. Sequential execution would hang.
+    let arrived = 0;
+    let releaseBarrier!: () => void;
+    const barrier = new Promise<void>((res) => { releaseBarrier = res; });
+    const enterStage = async (): Promise<void> => {
+      arrived++;
+      if (arrived === 3) releaseBarrier();
+      await barrier;
+    };
+
+    const client: ChatClient = async (req) => {
+      if (req.json) {
+        await enterStage();
+        return JSON.stringify({
+          alive: true,
+          summary: `${req.model} verdict`,
+          criteria: [{ id: 'ambush', met: true, evidence: 'ok', turn: 1 }],
+          highlights: [], deadSpots: [], confusions: [], wouldPlayAgain: true,
+        });
+      }
+      return 'look';
+    };
+
+    const decisions: DecisionsClient = async (req) => {
+      await enterStage();
+      return {
+        model: req.model,
+        answers: { ambush: { type: 'noul', noul: 0.91 } },
+      };
+    };
+
+    const [r] = await play(cfg, {
+      label: 'judge-parallel',
+      seats: ['a'],
+      client,
+      decisions,
+      makeDriver: async () => fakeDriver,
+    });
+    expect(arrived).toBe(3);
+    expect(r.critique?.alive).toBe(true);
+    expect(r.panel?.alive).toBe(true);
+    expect(r.scores?.[0]?.scores[0]).toEqual({ id: 'ambush', p: 0.91 });
+  }, 5000);
+
+  it('keeps jury panel and probability scores when author critique fails', async () => {
+    const cfg = validateConfig({
+      name: 'judge-author-fail',
+      game: {
+        command: process.execPath, args: [FIXTURE],
+        promptPatterns: ['What do you do\\?\\s*$'],
+        promptQuietMs: 50, idleQuietMs: 1000, screenTimeoutMs: 10_000, quitInputs: ['quit'],
+      },
+      seats: [
+        { id: 'a', family: 'alpha', model: 'fake/alpha' },
+        { id: 'b', family: 'beta', model: 'fake/beta' },
+      ],
+      turns: 1,
+      persona: 'You are a curious wanderer who wants to see what the world does when poked.',
+      criteria: [{ id: 'ambush', check: 'an ambush headline appeared' }],
+      scorers: [{ kind: 'jev' }],
+      runsDir,
+    }, runsDir);
+
+    const obs: Observation = {
+      text: 'A quiet square.\nWhat do you do?',
+      reason: 'prompt',
+      done: false,
+      exitCode: null,
+      actions: { kind: 'free-text' },
+    };
+    const fakeDriver: Driver = {
+      modality: 'stdio',
+      diagnostics: '',
+      async start() { return obs; },
+      async step() { return { ...obs, text: 'Done.', reason: 'exit', done: true, exitCode: 0 }; },
+      async stop() {},
+    };
+
+    const client: ChatClient = async (req) => {
+      if (req.json) {
+        if (req.model === 'fake/alpha') return 'not valid json at all';
+        return JSON.stringify({
+          alive: true,
+          summary: 'jury ok',
+          criteria: [{ id: 'ambush', met: true, evidence: 'ok', turn: 1 }],
+          highlights: [], deadSpots: [], confusions: [], wouldPlayAgain: true,
+        });
+      }
+      return 'look';
+    };
+
+    const decisions: DecisionsClient = async (req) => ({
+      model: req.model,
+      answers: { ambush: { type: 'noul', noul: 0.82 } },
+    });
+
+    const [r] = await play(cfg, {
+      label: 'judge-author-fail',
+      seats: ['a'],
+      client,
+      decisions,
+      makeDriver: async () => fakeDriver,
+    });
+    expect(r.critique).toBeNull();
+    expect(r.critiqueError).toBeDefined();
+    expect(r.critiqueRaw).toBe('not valid json at all');
+    expect(r.panel?.alive).toBe(true);
+    expect(r.scores?.[0]?.scores[0]).toEqual({ id: 'ambush', p: 0.82 });
+  }, 5000);
 });

@@ -1,19 +1,14 @@
 # ai-playtest: how it works
 
-Mapped at 2027-01-02 from commit e8e91d5 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 9cc94bf by Atlas 1.28.0.
 
 ## What this is
 
 6 parts, mostly TypeScript (56 files), JavaScript (6), CSS (2), Astro (1) and shell (1). Work enters through 4 doors; the busiest is CI, which reaches 3 parts. It deploys a site to GitHub Pages. ai-playtest is a command of a private package (nothing ships it).
 
-## What changed since 2027-01-02 (b3f6361)
+## What changed since 2027-01-02 (e8e91d5)
 
-- CI's pull request trigger no longer names `.github/workflows/**`, `atlas/**`, `codecov.yml`, `package-lock.json`, `package.json`, `src/**`, `test/**`, `tsconfig*.json` and `vitest.config.ts`.
-- In src/cli.ts, `main` gained a step, `assertSafeSegment`, before `parseAcceptances`.
-- In src/cli.ts, `main` lost a step, `createDecisionsClient`.
-- In src/diff.ts, `diffRuns` gained a step, `isSafeSegment`, before `isHarnessReason`.
-- And 10 more changes to the order of work.
-- 17 files changed content, across 4 parts.
+Nothing structural changed since 2027-01-02; 8 files changed content.
 
 ## What comes in
 
@@ -45,17 +40,9 @@ CI writes nothing this map can see.
 
 ## What tends to change together
 
-- **src/index.ts** and **src/report.ts** changed together in 5 of 6 commits, inside the src part.
-- **src/cli.ts** and **src/index.ts** changed together in 4 of 6 commits, inside the src part.
-- **src/index.ts** and **test/run.test.ts** changed together in 4 of 6 commits, and the test part imports the src part.
-- **src/cli.ts** and **src/report.ts** changed together in 4 of 7 commits, inside the src part.
-- **src/index.ts** and **src/run.ts** changed together in 4 of 7 commits, inside the src part.
+No two source files changed together often enough to name.
 
-1 file changed together with its own test, as expected.
-
-Confidence is low: fewer than 25 source files reach 10 revisions in the window.
-
-Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do.
+Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits.
 
 ## What no test touches
 
@@ -92,6 +79,6 @@ Beside the path, src/cli.ts also calls src/personas.ts, src/providers.ts, src/di
 - 19 writes and 28 reads go to a path their caller passes, not to this repository.
 - 3 commands are built at run time and not followed, 1 of them in tests.
 - 13 files belong to no part: calibration/README.md, calibration/answer-key.json, calibration/calibrate.mjs and 10 more.
-- Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
+- Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.

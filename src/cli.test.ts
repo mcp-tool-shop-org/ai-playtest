@@ -59,3 +59,12 @@ describe('starlight light mode contrast', () => {
     expect(contrastRatio(vars['--sl-color-accent-high'], vars['--sl-color-accent-low'])).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+describe('landing page 320px reflow (WCAG 2.2 SC 1.4.10)', () => {
+  it('prevents grid items, code blocks, and data tables from overflowing horizontally', () => {
+    const css = readFileSync(resolve(process.cwd(), 'site', 'src', 'styles', 'global.css'), 'utf8');
+    expect(css).toMatch(/\.grid\s*>\s*\*\s*\{[^}]*min-width\s*:\s*0\s*;/);
+    expect(css).toMatch(/pre\s*\{[^}]*overflow-x\s*:\s*auto\s*;/);
+    expect(css).toMatch(/\.overflow-hidden:has\(\s*>\s*table\s*\)\s*\{[^}]*overflow-x\s*:\s*auto\s*;/);
+  });
+});

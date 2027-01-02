@@ -276,11 +276,11 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "2cb83795b69f852bae7020f78846c9cc854a05f23a31a6a812ad5ae601af228d",
+          "hash": "69f544b7d56d5e94026c0a94b64b1ec517207ee3f65ab034a0508c33c1f92989",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "9c39e620ebae2c5718ecd8c6188bd3451409a614ec8f5308dc15d5fd886e5b91",
+          "hash": "8607a2694a74361faa5d5aeec6931a2621411ba67917f7be652f40a1339760ad",
           "path": "site/package.json"
         },
         {
@@ -487,7 +487,7 @@
           "path": "site/src/site-config.ts"
         },
         {
-          "hash": "29ee8df91833e694bdba973126b34a6177de4cf01dab6d9ef7d3126e8e2b67fb",
+          "hash": "bc56f120ea9ac99741614131765b302e5ad92f4dde1678f8a7bfc57d1e70e3ce",
           "path": "site/src/styles/global.css"
         },
         {
@@ -560,7 +560,7 @@
           "path": "src/calibration.ts"
         },
         {
-          "hash": "20fb24cff4a1c68ab4de278c3470a8ef91889f3ad20225facab05660d8cff422",
+          "hash": "869b5b1781fe69340430ad6832e1200865ba4ba16a5975efebbe56e138718254",
           "importNames": [
             {
               "form": "import",
@@ -605,7 +605,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "57ba19dd7e08dce9a10e729e9dc6224f9a810d06e74ed1da8a9f39dd3d812041",
+          "hash": "bd219b936d860a933a7894e18f94a462406c6c80f4920061138387d0bfb9c4d1",
           "importNames": [
             {
               "form": "import",
@@ -645,6 +645,7 @@
             "createProgressWriter",
             "flag",
             "main",
+            "mapWithConcurrency",
             "parseRuns",
             "parseTurns",
             "usage"
@@ -653,50 +654,50 @@
             {
               "in": "validateLabel",
               "kind": "catch",
-              "line": 246
+              "line": 272
             },
             {
               "in": "main",
               "kind": "catch",
-              "line": 277
+              "line": 303
             },
             {
               "in": "main",
               "kind": "throw",
-              "line": 279
+              "line": 305
             },
             {
               "in": "main",
               "kind": "catch",
-              "line": 325
+              "line": 351
             },
             {
               "in": "main",
               "kind": "catch",
-              "line": 354
+              "line": 380
             },
             {
               "in": "main",
               "kind": "catch",
-              "line": 394
+              "line": 420
             },
             {
               "in": "main",
               "kind": "catch",
-              "line": 417
+              "line": 443
             },
             {
               "in": "main",
               "kind": "catch",
-              "line": 530
+              "line": 558
             },
             {
               "in": "runningAsCli",
               "kind": "catch",
-              "line": 540
+              "line": 568
             }
           ],
-          "hash": "6d15c36e48cbc14fb0cacbbce404abbbef8a74ce780b43b69d6bd82a87920f29",
+          "hash": "cc4a2109a68ed632d7440fe49401731353ed461a9dec0f668b91cf7febd01830",
           "importsFiles": [
             "src/config.ts",
             "src/decisions.ts",
@@ -750,7 +751,7 @@
             {
               "calls": [
                 {
-                  "line": 191,
+                  "line": 217,
                   "name": "isEmptyDegradedPanel",
                   "target": {
                     "file": "src/report.ts"
@@ -765,7 +766,7 @@
             {
               "calls": [
                 {
-                  "line": 224,
+                  "line": 250,
                   "name": "isEmptyDegradedPanel",
                   "target": {
                     "file": "src/report.ts"
@@ -773,14 +774,14 @@
                 },
                 {
                   "branch": "r.critique",
-                  "line": 234,
+                  "line": 260,
                   "name": "isEmptyDegradedPanel",
                   "target": {
                     "file": "src/report.ts"
                   }
                 },
                 {
-                  "line": 237,
+                  "line": 263,
                   "name": "isEmptyDegradedPanel",
                   "target": {
                     "file": "src/report.ts"
@@ -795,7 +796,7 @@
             {
               "calls": [
                 {
-                  "line": 245,
+                  "line": 271,
                   "name": "assertSafeSegment",
                   "target": {
                     "file": "src/config.ts"
@@ -837,7 +838,7 @@
                       "via": "validatePersonas"
                     }
                   ],
-                  "line": 270,
+                  "line": 296,
                   "name": "loadConfig",
                   "target": {
                     "file": "src/config.ts"
@@ -854,14 +855,14 @@
                       "via": "validateSeats"
                     }
                   ],
-                  "line": 274,
+                  "line": 300,
                   "name": "loadSeatsFile",
                   "target": {
                     "file": "src/config.ts"
                   }
                 },
                 {
-                  "line": 282,
+                  "line": 308,
                   "name": "lintCriteria",
                   "target": {
                     "file": "src/config.ts"
@@ -869,7 +870,7 @@
                 },
                 {
                   "branch": "verb === 'diff'",
-                  "line": 245,
+                  "line": 271,
                   "name": "assertSafeSegment",
                   "target": {
                     "file": "src/config.ts"
@@ -878,7 +879,7 @@
                 },
                 {
                   "branch": "verb === 'diff'",
-                  "line": 310,
+                  "line": 336,
                   "name": "parseAcceptances",
                   "target": {
                     "file": "src/diff.ts"
@@ -944,7 +945,7 @@
                       "via": "ignoredShare"
                     }
                   ],
-                  "line": 312,
+                  "line": 338,
                   "name": "diffRuns",
                   "target": {
                     "file": "src/diff.ts"
@@ -952,7 +953,7 @@
                 },
                 {
                   "branch": "verb === 'diff'",
-                  "line": 313,
+                  "line": 339,
                   "name": "renderDiff",
                   "target": {
                     "file": "src/diff.ts"
@@ -960,7 +961,7 @@
                 },
                 {
                   "branch": "verb === 'diff'",
-                  "line": 323,
+                  "line": 349,
                   "name": "openFindings",
                   "target": {
                     "file": "src/diff.ts"
@@ -968,7 +969,7 @@
                 },
                 {
                   "branch": "verb === 'score'",
-                  "line": 344,
+                  "line": 370,
                   "name": "createDecisionsClient",
                   "target": {
                     "file": "src/decisions.ts"
@@ -992,7 +993,7 @@
                       }
                     }
                   ],
-                  "line": 344,
+                  "line": 370,
                   "name": "rescoreRun",
                   "target": {
                     "file": "src/rescore.ts"
@@ -1051,7 +1052,7 @@
                       "via": "renderReport"
                     }
                   ],
-                  "line": 352,
+                  "line": 378,
                   "name": "writeReport",
                   "target": {
                     "file": "src/report.ts"
@@ -1069,7 +1070,7 @@
                       "via": "profilePath"
                     }
                   ],
-                  "line": 368,
+                  "line": 394,
                   "name": "loadProfile",
                   "target": {
                     "file": "src/profile-report.ts"
@@ -1124,7 +1125,7 @@
                       }
                     }
                   ],
-                  "line": 370,
+                  "line": 396,
                   "name": "writeProfileReport",
                   "target": {
                     "file": "src/profile-report.ts"
@@ -1141,7 +1142,7 @@
                       }
                     }
                   ],
-                  "line": 375,
+                  "line": 401,
                   "name": "listRunSiblings",
                   "target": {
                     "file": "src/report.ts"
@@ -1149,7 +1150,7 @@
                 },
                 {
                   "branch": "verb === 'report'",
-                  "line": 376,
+                  "line": 402,
                   "name": "isAggregateDir",
                   "target": {
                     "file": "src/report.ts"
@@ -1166,7 +1167,7 @@
                       }
                     }
                   ],
-                  "line": 382,
+                  "line": 408,
                   "name": "readRun",
                   "target": {
                     "file": "src/report.ts"
@@ -1199,7 +1200,7 @@
                       "via": "renderAggregateReport"
                     }
                   ],
-                  "line": 386,
+                  "line": 412,
                   "name": "writeAggregateFromRuns",
                   "target": {
                     "file": "src/report.ts"
@@ -1258,14 +1259,14 @@
                       "via": "renderReport"
                     }
                   ],
-                  "line": 392,
+                  "line": 418,
                   "name": "writeReport",
                   "target": {
                     "file": "src/report.ts"
                   }
                 },
                 {
-                  "line": 412,
+                  "line": 438,
                   "name": "resolveProfile",
                   "target": {
                     "file": "src/personas.ts"
@@ -1281,28 +1282,28 @@
                       }
                     }
                   ],
-                  "line": 422,
+                  "line": 448,
                   "name": "providersInUse",
                   "target": {
                     "file": "src/providers.ts"
                   }
                 },
                 {
-                  "line": 431,
+                  "line": 457,
                   "name": "createOpenRouterClient",
                   "target": {
                     "file": "src/openrouter.ts"
                   }
                 },
                 {
-                  "line": 432,
+                  "line": 458,
                   "name": "createOllamaClient",
                   "target": {
                     "file": "src/ollama.ts"
                   }
                 },
                 {
-                  "line": 430,
+                  "line": 456,
                   "name": "createRoutedClient",
                   "target": {
                     "file": "src/providers.ts"
@@ -3980,77 +3981,77 @@
               "line": 421
             },
             {
-              "in": "runSeat",
+              "in": "authorTask",
               "kind": "catch",
-              "line": 450
+              "line": 453
             },
             {
               "in": "runSeat",
               "kind": "catch",
-              "line": 492
+              "line": 507
             },
             {
               "in": "runSeat",
               "kind": "catch",
-              "line": 498
-            },
-            {
-              "in": "runSeat",
-              "kind": "throw",
-              "line": 509
+              "line": 513
             },
             {
               "in": "runSeat",
               "kind": "throw",
-              "line": 510
+              "line": 524
+            },
+            {
+              "in": "runSeat",
+              "kind": "throw",
+              "line": 525
             },
             {
               "in": "runSerialRpc",
               "kind": "catch",
-              "line": 626
+              "line": 641
             },
             {
               "in": "runSerialRpc",
               "kind": "catch",
-              "line": 633
+              "line": 648
             },
             {
               "in": "runSerialRpc",
               "kind": "catch",
-              "line": 654
+              "line": 669
             },
             {
               "in": "runSerialRpc",
               "kind": "catch",
-              "line": 666
+              "line": 681
             },
             {
               "in": "runSerialRpc",
               "kind": "catch",
-              "line": 675
+              "line": 690
             },
             {
               "in": "loadResumedSeat",
               "kind": "catch",
-              "line": 693
+              "line": 708
             },
             {
               "in": "loadResumedSeat",
               "kind": "catch",
-              "line": 699
+              "line": 714
             },
             {
               "in": "loadResumedSeat",
               "kind": "catch",
-              "line": 727
+              "line": 742
             },
             {
               "in": "runAll",
               "kind": "throw",
-              "line": 763
+              "line": 778
             }
           ],
-          "hash": "c089521bf22548a8c461224e877a6de920cc26884e369f22fd9d0e2642215315",
+          "hash": "0789bf6606508f459d3b695ae2a34cf2cfc8f2e6b4183fd15bdc9078cc67f9f9",
           "importOrder": [
             "src/config.ts",
             "src/openrouter.ts",
@@ -4808,7 +4809,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "c078e1e1bf66a6cdf5e0a0c1cd3a18885ae8cd595853566d0c9f7c2586c5f84c",
+          "hash": "41d64f061c610fe036eebc3a2b80761c4d0ca9d78dc5d9810e62aac79506ef98",
           "importNames": [
             {
               "form": "import",
@@ -4843,10 +4844,12 @@
             "src/openrouter.ts",
             "src/stdio-game.ts",
             "src/stdio-driver.ts",
+            "src/decisions.ts",
             "src/pty-driver.ts"
           ],
           "importsFiles": [
             "src/config.ts",
+            "src/decisions.ts",
             "src/driver.ts",
             "src/openrouter.ts",
             "src/pty-driver.ts",
@@ -5774,7 +5777,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "e8e91d5d410d07301379da8ea0668b42e93fdbea",
+    "commit": "9cc94bf6d9132d42a9a21ef75518acd14dc3c5cd",
     "tracked": 119
   },
   "landings": [
