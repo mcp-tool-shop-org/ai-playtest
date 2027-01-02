@@ -119,6 +119,15 @@ export function spawnGame(cfg: GameConfig, env: Record<string, string>): GamePro
     env: buildChildEnv(env, process.env, cfg.inheritEnv === true),
     stdio: ['pipe', 'pipe', 'pipe'],
   });
+  return watchGame(child, cfg);
+}
+
+/** @internal Drive an already connected stream pair without launching a game. */
+export function watchGame(
+  child: ChildProcessWithoutNullStreams,
+  cfg: GameConfig,
+  normalize = stripAnsi,
+): GameProcess {
   const patterns = cfg.promptPatterns.map((p) => new RegExp(p, 'm'));
   // Sliding window: a redraw loop over screenTimeoutMs (default 180s) used to
   // grow without bound and OOM every parallel seat. Prompt matching only
@@ -127,6 +136,10 @@ export function spawnGame(cfg: GameConfig, env: Record<string, string>): GamePro
   const STDERR_CAP = 256 * 1024;
   const STDERR_TRUNC = '[stderr truncated]\n';
   let buf = '';
+  // Keep the raw window intact: an escape sequence or carriage-return redraw
+  // can span chunks. Only normalize once per observed version of the window.
+  let normalized: string | undefined;
+  const screenText = () => normalized ??= normalize(buf);
   let stderrBuf = '';
   // Only stdout activity may defer the prompt/idle decision. When stderr shared
   // this timestamp, a game that logged to stderr while waiting on stdout kept
@@ -151,6 +164,7 @@ export function spawnGame(cfg: GameConfig, env: Record<string, string>): GamePro
   child.stdout.setEncoding('utf8');
   child.stderr.setEncoding('utf8');
   child.stdout.on('data', (d: string) => {
+    normalized = undefined;
     buf += d;
     if (buf.length > STDOUT_CAP) buf = buf.slice(-STDOUT_CAP);
     lastStdoutByteAt = Date.now();
@@ -174,8 +188,9 @@ export function spawnGame(cfg: GameConfig, env: Record<string, string>): GamePro
   });
 
   const take = (reason: Screen['reason']): Screen => {
-    const text = stripAnsi(buf);
+    const text = screenText();
     buf = '';
+    normalized = undefined;
     return { text, reason, exitCode };
   };
 
@@ -197,8 +212,10 @@ export function spawnGame(cfg: GameConfig, env: Record<string, string>): GamePro
           if (exited) return resolveScreen(take('exit'));
           if (now - started > cfg.screenTimeoutMs) return resolveScreen(take('timeout'));
           if (buf.length > 0) {
-            const tail = stripAnsi(buf).slice(-400);
-            if (quiet >= cfg.promptQuietMs && patterns.some((p) => p.test(tail))) return resolveScreen(take('prompt'));
+            if (quiet >= cfg.promptQuietMs && patterns.length > 0) {
+              const tail = screenText().slice(-400);
+              if (patterns.some((p) => p.test(tail))) return resolveScreen(take('prompt'));
+            }
             if (quiet >= cfg.idleQuietMs) return resolveScreen(take('idle'));
           }
           setTimeout(tick, 100);

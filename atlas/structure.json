@@ -127,7 +127,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "63705b641229dc837ff998c226bcff0eeb68605ab87d7410c0665ff6c4f6d9cc",
+          "hash": "0695b5ac164def9eb812c353b7929c0983dede872a0b81af40a476859d83a274",
           "path": "README.md"
         },
         {
@@ -855,14 +855,14 @@
                   "branch": "verb === 'diff'",
                   "inner": [
                     {
-                      "line": 186,
+                      "line": 189,
                       "name": "readRun",
                       "target": {
                         "file": "src/report.ts"
                       }
                     },
                     {
-                      "line": 69,
+                      "line": 72,
                       "name": "isEmptyDegradedPanel",
                       "target": {
                         "file": "src/report.ts"
@@ -870,7 +870,7 @@
                       "via": "verdictFor"
                     },
                     {
-                      "line": 143,
+                      "line": 146,
                       "name": "isHarnessReason",
                       "target": {
                         "file": "src/coverage.ts"
@@ -878,7 +878,7 @@
                       "via": "reproFor"
                     },
                     {
-                      "line": 170,
+                      "line": 173,
                       "name": "readProbability",
                       "target": {
                         "file": "src/scorers.ts"
@@ -886,7 +886,7 @@
                       "via": "scorerNote"
                     },
                     {
-                      "line": 77,
+                      "line": 80,
                       "name": "isEmptyDegradedPanel",
                       "target": {
                         "file": "src/report.ts"
@@ -894,7 +894,7 @@
                       "via": "aliveOf"
                     },
                     {
-                      "line": 84,
+                      "line": 87,
                       "name": "isIgnored",
                       "passed": true,
                       "target": {
@@ -937,14 +937,14 @@
                   "branch": "verb === 'score'",
                   "inner": [
                     {
-                      "line": 35,
+                      "line": 43,
                       "name": "fitText",
                       "target": {
                         "file": "src/scorers.ts"
                       }
                     },
                     {
-                      "line": 36,
+                      "line": 44,
                       "name": "createScorer",
                       "target": {
                         "file": "src/scorers.ts"
@@ -1789,7 +1789,7 @@
           "path": "src/coverage.ts"
         },
         {
-          "hash": "ba7c7e626dff37d47f68389e051063f81ffafa7628842936180390333f77df49",
+          "hash": "1c0ebcf824a162d34c87fa84a4f1663c806c5a6c749fc29d438a8850aad56c4e",
           "importNames": [
             {
               "form": "import",
@@ -1826,6 +1826,7 @@
         {
           "exports": [
             "buildCriticPrompt",
+            "clipState",
             "criticMaxTokens",
             "critique",
             "fenceTranscript",
@@ -1841,60 +1842,60 @@
             {
               "in": "strictBool",
               "kind": "throw",
-              "line": 160
+              "line": 177
             },
             {
               "in": "parseCritique",
               "kind": "throw",
-              "line": 179
+              "line": 196
             },
             {
               "in": "parseCritique",
               "kind": "catch",
-              "line": 183
+              "line": 200
             },
             {
               "in": "parseCritique",
               "kind": "throw",
-              "line": 184
+              "line": 201
             },
             {
               "in": "parseCritique",
               "kind": "throw",
-              "line": 190
+              "line": 207
             },
             {
               "in": "parseCritique",
               "kind": "throw",
-              "line": 197
+              "line": 214
             },
             {
               "in": "parseCritique",
               "kind": "throw",
-              "line": 215
+              "line": 232
             },
             {
               "in": "critique",
               "kind": "catch",
-              "line": 277
+              "line": 300
             },
             {
               "in": "critique",
               "kind": "throw",
-              "line": 286
+              "line": 309
             },
             {
               "in": "critique",
               "kind": "catch",
-              "line": 294
+              "line": 317
             },
             {
               "in": "critique",
               "kind": "throw",
-              "line": 298
+              "line": 321
             }
           ],
-          "hash": "0ac2f3811196013cc51bd7b859bfea92ffd52e71f5c5b9eceddf05b3390290a4",
+          "hash": "39cee83ae4afd33d083baddc4bd215add8cfbb33293b6cc62c1ec3fb9b547251",
           "importOrder": [
             "src/openrouter.ts",
             "src/config.ts",
@@ -2002,7 +2003,7 @@
           "path": "src/decisions.ts"
         },
         {
-          "hash": "4c77497d045b56dc6cf9a53444b54b436bab3307d0c88201291260650d4bd94a",
+          "hash": "6441671da0dcb561c08291e72700ce8b2b897fcb85ef7a57394e51230f4753f8",
           "importNames": [
             {
               "form": "import",
@@ -2058,55 +2059,55 @@
             {
               "in": "reproFor",
               "kind": "catch",
-              "line": 137
+              "line": 140
             },
             {
               "in": "diffRuns",
               "kind": "throw",
-              "line": 188
+              "line": 191
             },
             {
               "in": "diffRuns",
               "kind": "throw",
-              "line": 189
+              "line": 192
             },
             {
               "in": "parseAcceptances",
               "kind": "catch",
-              "line": 288
+              "line": 346
             },
             {
               "in": "parseAcceptances",
               "kind": "throw",
-              "line": 289
+              "line": 347
             },
             {
               "in": "parseAcceptances",
               "kind": "throw",
-              "line": 293
+              "line": 351
             },
             {
               "in": "parseAcceptances",
               "kind": "throw",
-              "line": 297
+              "line": 355
             },
             {
               "in": "parseAcceptances",
               "kind": "throw",
-              "line": 300
+              "line": 358
             },
             {
               "in": "parseAcceptances",
               "kind": "throw",
-              "line": 302
+              "line": 360
             },
             {
               "in": "parseAcceptances",
               "kind": "throw",
-              "line": 304
+              "line": 362
             }
           ],
-          "hash": "0a5bfbf3b0fecb2c399ca4c402b5e868b05318293378ee419715ace04941bdb1",
+          "hash": "08a28305cafbf4451ff979b6459d5586bc3785064aeb8f62625db6c5e22932ea",
           "importsFiles": [
             "src/coverage.ts",
             "src/report.ts",
@@ -2118,7 +2119,7 @@
             {
               "calls": [
                 {
-                  "line": 69,
+                  "line": 72,
                   "name": "isEmptyDegradedPanel",
                   "target": {
                     "file": "src/report.ts"
@@ -2133,7 +2134,7 @@
             {
               "calls": [
                 {
-                  "line": 77,
+                  "line": 80,
                   "name": "isEmptyDegradedPanel",
                   "target": {
                     "file": "src/report.ts"
@@ -2148,7 +2149,7 @@
             {
               "calls": [
                 {
-                  "line": 84,
+                  "line": 87,
                   "name": "isIgnored",
                   "passed": true,
                   "target": {
@@ -2164,7 +2165,7 @@
             {
               "calls": [
                 {
-                  "line": 129,
+                  "line": 132,
                   "name": "isHarnessReason",
                   "target": {
                     "file": "src/coverage.ts"
@@ -2179,7 +2180,7 @@
             {
               "calls": [
                 {
-                  "line": 143,
+                  "line": 146,
                   "name": "isHarnessReason",
                   "target": {
                     "file": "src/coverage.ts"
@@ -2194,7 +2195,7 @@
             {
               "calls": [
                 {
-                  "line": 170,
+                  "line": 173,
                   "name": "readProbability",
                   "target": {
                     "file": "src/scorers.ts"
@@ -2209,14 +2210,14 @@
             {
               "calls": [
                 {
-                  "line": 186,
+                  "line": 189,
                   "name": "readRun",
                   "target": {
                     "file": "src/report.ts"
                   }
                 },
                 {
-                  "line": 69,
+                  "line": 72,
                   "name": "isEmptyDegradedPanel",
                   "target": {
                     "file": "src/report.ts"
@@ -2224,7 +2225,7 @@
                   "via": "verdictFor"
                 },
                 {
-                  "line": 143,
+                  "line": 146,
                   "name": "isHarnessReason",
                   "target": {
                     "file": "src/coverage.ts"
@@ -2232,7 +2233,7 @@
                   "via": "reproFor"
                 },
                 {
-                  "line": 170,
+                  "line": 173,
                   "name": "readProbability",
                   "target": {
                     "file": "src/scorers.ts"
@@ -2240,7 +2241,7 @@
                   "via": "scorerNote"
                 },
                 {
-                  "line": 77,
+                  "line": 80,
                   "name": "isEmptyDegradedPanel",
                   "target": {
                     "file": "src/report.ts"
@@ -2248,7 +2249,7 @@
                   "via": "aliveOf"
                 },
                 {
-                  "line": 84,
+                  "line": 87,
                   "name": "isIgnored",
                   "passed": true,
                   "target": {
@@ -3464,7 +3465,7 @@
           ]
         },
         {
-          "hash": "4012eb7e8ecea9e3c56a635ff33c6fa9a075dd324ef16a89d07e81204f97244e",
+          "hash": "8e08235df1cd6284d1cc67f74a8046dfd7e2b4d2e404f9e89c48193985dadd34",
           "importNames": [
             {
               "form": "import",
@@ -3522,10 +3523,10 @@
             {
               "in": "rescoreRun",
               "kind": "catch",
-              "line": 30
+              "line": 37
             }
           ],
-          "hash": "18969e4159123db422c3fed3ac5bac4b5108f971517ab08fb7d5faffeae911f0",
+          "hash": "3d0f6157042bc915733c28f29b804d0e11d68a72947a69bcf03f877954db44ba",
           "importsFiles": [
             "src/config.ts",
             "src/decisions.ts",
@@ -3536,14 +3537,14 @@
             {
               "calls": [
                 {
-                  "line": 35,
+                  "line": 43,
                   "name": "fitText",
                   "target": {
                     "file": "src/scorers.ts"
                   }
                 },
                 {
-                  "line": 36,
+                  "line": 44,
                   "name": "createScorer",
                   "target": {
                     "file": "src/scorers.ts"
@@ -3706,85 +3707,85 @@
             {
               "in": "runSeat",
               "kind": "catch",
-              "line": 422
+              "line": 427
             },
             {
               "in": "runSeat",
               "kind": "catch",
-              "line": 431
+              "line": 436
             },
             {
               "in": "runSeat",
               "kind": "catch",
-              "line": 460
+              "line": 465
             },
             {
               "in": "runSeat",
               "kind": "catch",
-              "line": 502
+              "line": 507
             },
             {
               "in": "runSeat",
               "kind": "catch",
-              "line": 508
-            },
-            {
-              "in": "runSeat",
-              "kind": "throw",
-              "line": 519
+              "line": 513
             },
             {
               "in": "runSeat",
               "kind": "throw",
-              "line": 520
+              "line": 524
+            },
+            {
+              "in": "runSeat",
+              "kind": "throw",
+              "line": 525
             },
             {
               "in": "runSerialRpc",
               "kind": "catch",
-              "line": 633
+              "line": 641
             },
             {
               "in": "runSerialRpc",
               "kind": "catch",
-              "line": 640
+              "line": 648
             },
             {
               "in": "runSerialRpc",
               "kind": "catch",
-              "line": 661
+              "line": 669
             },
             {
               "in": "runSerialRpc",
               "kind": "catch",
-              "line": 673
+              "line": 681
             },
             {
               "in": "runSerialRpc",
               "kind": "catch",
-              "line": 682
+              "line": 690
             },
             {
               "in": "loadResumedSeat",
               "kind": "catch",
-              "line": 700
+              "line": 708
             },
             {
               "in": "loadResumedSeat",
               "kind": "catch",
-              "line": 706
+              "line": 714
             },
             {
               "in": "loadResumedSeat",
               "kind": "catch",
-              "line": 734
+              "line": 742
             },
             {
               "in": "runAll",
               "kind": "throw",
-              "line": 770
+              "line": 778
             }
           ],
-          "hash": "59a02c4a6c40b8b544078cf4143c6237e7137161022b2cbc354b7edb270ae084",
+          "hash": "d12bfc235244ebd9eef1d4df9437cfc04c1e879f5e266463619ef114e80cbbdc",
           "importOrder": [
             "src/config.ts",
             "src/openrouter.ts",
@@ -3975,12 +3976,15 @@
           "path": "src/stdio-driver.ts"
         },
         {
-          "hash": "5f86c1ee4ec07337fb91ff2e9af5bffe28b9dd931474d7851c9e89d0b24c4960",
+          "hash": "0fc1e54f3a6c93d04d3c3b390c6b65eaa4bb772d2e0948c006fa75e02c0f7752",
           "importNames": [
             {
               "form": "import",
-              "line": 1,
+              "line": 4,
               "names": [
+                {
+                  "name": "afterEach"
+                },
                 {
                   "name": "describe"
                 },
@@ -3989,6 +3993,9 @@
                 },
                 {
                   "name": "expect"
+                },
+                {
+                  "name": "vi"
                 }
               ],
               "purl": "pkg:npm/vitest",
@@ -4017,16 +4024,17 @@
           "exports": [
             "buildChildEnv",
             "spawnGame",
-            "stripAnsi"
+            "stripAnsi",
+            "watchGame"
           ],
           "failurePaths": [
             {
               "in": "send",
               "kind": "catch",
-              "line": 187
+              "line": 202
             }
           ],
-          "hash": "31124f1f096c1877faa679568b9b55a16955d279dd5d52f665789171cddc1dc5",
+          "hash": "f2bdbe340c420f8cc9966a9089f171117a4b7b7fd84bf56f885eae35aac34281",
           "importsFiles": [
             "src/config.ts"
           ],
@@ -4483,7 +4491,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "e86ed4c9002eefcc5e937d50eb382416884127ab330b11ab20ff39247abcf345",
+          "hash": "51571e9b59b931765a2acec9c2e2e480ce9e555127dce4d1e2303961f03cac49",
           "importNames": [
             {
               "form": "import",
@@ -4510,10 +4518,12 @@
           "importOrder": [
             "src/rpc-driver.ts",
             "src/config.ts",
-            "src/run.ts"
+            "src/run.ts",
+            "src/rescore.ts"
           ],
           "importsFiles": [
             "src/config.ts",
+            "src/rescore.ts",
             "src/rpc-driver.ts",
             "src/run.ts"
           ],
@@ -4530,7 +4540,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "5b3f9f78fdd2b4f66d748a58972ee822b5a9eaaa7f8df0ac4603144704a56fe1",
+          "hash": "c078e1e1bf66a6cdf5e0a0c1cd3a18885ae8cd595853566d0c9f7c2586c5f84c",
           "importNames": [
             {
               "form": "import",
@@ -5507,7 +5517,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "8ea2a0f287e88d5cff8c49430153516f5ba2f739",
+    "commit": "b3f63610ddbbdcf813f3f5adedbd5387f121c0fa",
     "tracked": 119
   },
   "landings": [
@@ -5906,9 +5916,6 @@
     },
     {
       "hash": "f121e14552a2a719ea6ca5fee88bbbc2b43981e1d5af978890b05f3296fc8763",
-      "importsFiles": [
-        "src/index.ts"
-      ],
       "path": "calibration/calibrate.mjs"
     },
     {

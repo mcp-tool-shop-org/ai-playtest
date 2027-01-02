@@ -19,47 +19,32 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 4,
+      "added": 0,
       "assigned": 0,
       "changed": 12,
       "moved": 0,
-      "parts": 4,
+      "parts": 3,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "CI now also runs test/fuzz.test.ts.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "test/fuzz.test.ts"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "OpenSSF Scorecard (.github/workflows/scorecard.yml) is a new door. It starts on a `branch_protection_rule` event; on a schedule (`47 3 * * 4`), Thursday at 03:47 UTC; or by hand. It runs no file this map can see.",
-        "subjects": [
-          ".github/workflows/scorecard.yml"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "4 files added and 12 changed content, across 4 parts.",
+        "sentence": "Nothing structural changed since 2026-12-08; 12 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "7acfe036a1338d90286b533a6ade9bb3dd4f4cda",
-      "generatedAt": "2026-12-05T18:42:19.446Z"
+      "commit": "8ea2a0f287e88d5cff8c49430153516f5ba2f739",
+      "generatedAt": "2026-12-08T19:16:22.191Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [
     {
       "a": "src/index.ts",
       "b": "src/report.ts",
-      "either": 5,
+      "either": 6,
       "partLabels": [
         "src",
         "src"
@@ -87,24 +72,24 @@
       "shared": 4
     },
     {
-      "a": "src/cli.ts",
-      "b": "src/report.ts",
+      "a": "src/index.ts",
+      "b": "test/run.test.ts",
       "either": 6,
       "partLabels": [
         "src",
-        "src"
+        "test"
       ],
       "parts": [
         "src",
-        "src"
+        "test"
       ],
-      "relation": "inside",
+      "relation": "b-imports-a",
       "shared": 4
     },
     {
-      "a": "src/config.ts",
-      "b": "src/run.ts",
-      "either": 6,
+      "a": "src/cli.ts",
+      "b": "src/report.ts",
+      "either": 7,
       "partLabels": [
         "src",
         "src"
@@ -119,7 +104,7 @@
     {
       "a": "src/index.ts",
       "b": "src/run.ts",
-      "either": 6,
+      "either": 7,
       "partLabels": [
         "src",
         "src"
@@ -133,11 +118,12 @@
     }
   ],
   "changesTogetherNote": [
-    "Confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.",
-    "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
+    "1 file changed together with its own test, as expected.",
+    "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
+    "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
-  "changesTogetherWithTests": 0,
-  "commit": "8ea2a0f287e88d5cff8c49430153516f5ba2f739",
+  "changesTogetherWithTests": 1,
+  "commit": "b3f63610ddbbdcf813f3f5adedbd5387f121c0fa",
   "defaultBranch": "main",
   "derived": "6 parts, mostly TypeScript (56 files), JavaScript (6), CSS (2), Astro (1) and shell (1). Work enters through 4 doors; the busiest is CI, which reaches 3 parts. It deploys a site to GitHub Pages. ai-playtest is a command of a private package (nothing ships it).",
   "doors": [
@@ -330,14 +316,14 @@
   "edges": [],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-08T19:16:22.191Z",
+  "generatedAt": "2027-01-02T04:26:44.972Z",
   "limits": [
     "4 writes and 5 reads use paths built at run time and are not named here.",
     "2 writes go to places this repository does not track, so they are not listed as generated.",
     "19 writes and 28 reads go to a path their caller passes, not to this repository.",
     "3 commands are built at run time and not followed, 1 of them in tests.",
     "13 files belong to no part: calibration/README.md, calibration/answer-key.json, calibration/calibrate.mjs and 10 more.",
-    "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
+    "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
   "mainDoor": ".github/workflows/ci.yml",
   "partLabels": {
