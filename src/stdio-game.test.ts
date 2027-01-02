@@ -1,5 +1,8 @@
-import { describe, it, expect } from 'vitest';
-import { stripAnsi, buildChildEnv, spawnGame } from './stdio-game.js';
+import type { ChildProcessWithoutNullStreams } from 'node:child_process';
+import { EventEmitter } from 'node:events';
+import { PassThrough } from 'node:stream';
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import { stripAnsi, buildChildEnv, spawnGame, watchGame } from './stdio-game.js';
 import type { GameConfig } from './config.js';
 
 const ESC = '\u001b';
@@ -133,6 +136,60 @@ function cfg(over: Partial<GameConfig>): GameConfig {
     ...over,
   };
 }
+
+describe('stdio polling', () => {
+  function fixture(options: Partial<GameConfig> = {}) {
+    vi.useFakeTimers();
+    const child = Object.assign(new EventEmitter(), {
+      stdin: new PassThrough(), stdout: new PassThrough(), stderr: new PassThrough(),
+    });
+    const normalize = vi.fn(stripAnsi);
+    const game = watchGame(child as unknown as ChildProcessWithoutNullStreams, cfg(options), normalize);
+    return { child, game, normalize };
+  }
+
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('defers stripping until quiet and reuses a nonmatch through stderr chatter and idle', async () => {
+    const { child, game, normalize } = fixture({ promptQuietMs: 300, idleQuietMs: 900 });
+    const text = 'x'.repeat(2 * 1024 * 1024);
+    child.stdout.write('discarded prefix' + text);
+    const screen = game.nextScreen();
+    vi.advanceTimersByTime(200);
+    expect(normalize).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(300);
+    expect(normalize).toHaveBeenCalledTimes(1);
+    child.stderr.write('diagnostic');
+    vi.advanceTimersByTime(400);
+    expect(await screen).toEqual({ text, reason: 'idle', exitCode: null });
+    expect(normalize).toHaveBeenCalledTimes(1);
+  });
+
+  it('rechecks split ANSI and redraws on new stdout and starts the next screen empty', async () => {
+    const { child, game, normalize } = fixture();
+    child.stdout.write('wait' + ESC + '[3');
+    const first = game.nextScreen();
+    vi.advanceTimersByTime(300);
+    expect(normalize).toHaveBeenCalledTimes(1);
+    child.stdout.write('1m\rnext> ');
+    vi.advanceTimersByTime(100);
+    expect(await first).toMatchObject({ reason: 'prompt', text: 'next> ' });
+    expect(normalize).toHaveBeenCalledTimes(2);
+    child.emit('exit', 0);
+    expect(await game.nextScreen()).toEqual({ reason: 'exit', text: '', exitCode: 0 });
+  });
+
+  it('skips prompt work with no patterns and strips once at timeout', async () => {
+    const { child, game, normalize } = fixture({ promptPatterns: [], screenTimeoutMs: 500 });
+    child.stdout.write(ESC + '[32m> ');
+    const screen = game.nextScreen();
+    vi.advanceTimersByTime(500);
+    expect(normalize).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(100);
+    expect(await screen).toMatchObject({ reason: 'timeout', text: '> ' });
+    expect(normalize).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe('spawnGame', () => {
   it('reaches prompt even when the game chatters on stderr', async () => {
