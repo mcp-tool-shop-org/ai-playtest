@@ -11,7 +11,7 @@ import { join, resolve } from 'node:path';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { loadConfig, loadSeatsFile, lintCriteria, ConfigError, VERSION } from './config.js';
+import { loadConfig, loadSeatsFile, lintCriteria, assertSafeSegment, ConfigError, VERSION } from './config.js';
 import { createOpenRouterClient, OpenRouterError } from './openrouter.js';
 import { createOllamaClient, OllamaError } from './ollama.js';
 import { createRoutedClient, providersInUse } from './providers.js';
@@ -240,6 +240,14 @@ function formatSeatDone(r: SeatResult): string {
   return `${head}, failed (${r.critiqueError})\n`;
 }
 
+function validateLabel(value: string, what: string): string {
+  try {
+    return assertSafeSegment(value, what);
+  } catch (err) {
+    failFrom(err);
+  }
+}
+
 export async function main(argv = process.argv.slice(2)): Promise<void> {
   if (argv.some((a) => a === '--help' || a === '-h')) {
     process.stdout.write(usage() + '\n');
@@ -289,8 +297,10 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
     const baseLabel = flag(argv, '--base');
     const headLabel = flag(argv, '--head');
     if (!baseLabel || !headLabel) fail(1, 'diff needs --base and --head', 'name two finished runs, e.g. --base v1 --head v2');
-    const baseDir = join(cfg.runsDir, baseLabel!);
-    const headDir = join(cfg.runsDir, headLabel!);
+    const safeBase = validateLabel(baseLabel, '--base label');
+    const safeHead = validateLabel(headLabel, '--head label');
+    const baseDir = join(cfg.runsDir, safeBase);
+    const headDir = join(cfg.runsDir, safeHead);
     for (const d of [baseDir, headDir]) if (!existsSync(d)) fail(2, `no run at ${d}`, 'check --base and --head against runs under runsDir');
     try {
       const acceptPath = flag(argv, '--accept');
@@ -299,9 +309,9 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
         if (!existsSync(acceptPath)) fail(2, `no acceptance file at ${acceptPath}`, 'create it, or drop --accept');
         accepted = parseAcceptances(await readFile(acceptPath, 'utf8'), acceptPath);
       }
-      const result = await diffRuns(baseDir, headDir, { base: baseLabel!, head: headLabel! }, cfg.criteria.map((c) => c.id), accepted);
+      const result = await diffRuns(baseDir, headDir, { base: safeBase, head: safeHead }, cfg.criteria.map((c) => c.id), accepted);
       const md = renderDiff(cfg.name, result);
-      const stem = join(headDir, `DIFF-${baseLabel}`);
+      const stem = join(headDir, `DIFF-${safeBase}`);
       await writeFile(`${stem}.md`, md + '\n', 'utf8');
       await writeFile(`${stem}.json`, JSON.stringify({ kind: 'diff', name: cfg.name, ...result }, null, 2) + '\n', 'utf8');
       for (const f of result.findings) {
@@ -311,14 +321,17 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       for (const a of result.unusedAcceptances) process.stdout.write(`warn: acceptance ${a.id} matched nothing in this diff\n`);
       process.stdout.write(`wrote ${stem}.md\n`);
       const open = openFindings(result);
-      if (open.length > 0) fail(5, `${open.length} open finding${open.length === 1 ? '' : 's'} between ${baseLabel} and ${headLabel}`, `read ${stem}.md; fix the build, or accept each id with a note in an --accept file`);
+      if (open.length > 0) fail(5, `${open.length} open finding${open.length === 1 ? '' : 's'} between ${safeBase} and ${safeHead}`, `read ${stem}.md; fix the build, or accept each id with a note in an --accept file`);
     } catch (err) {
       failFrom(err);
     }
     return;
   }
 
-  const label = flag(argv, '--label') ?? new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  const label = validateLabel(
+    flag(argv, '--label') ?? new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19),
+    'label',
+  );
 
   if (verb === 'score') {
     if (!flag(argv, '--label')) fail(1, 'score needs --label', 'name the finished run to score, e.g. --label phase9');

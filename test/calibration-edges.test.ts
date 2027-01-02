@@ -5,6 +5,7 @@ import { mkdtemp, rm, mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseTruthLog, truthFor, gradeRuns, summarize, renderCalibration, type Graded, type TruthLog } from '../src/calibration.js';
+import { ConfigError } from '../src/config.js';
 
 const log = (o: object) => JSON.stringify({ cal: 1, ...o });
 
@@ -103,6 +104,11 @@ describe('gradeRuns edges', () => {
     }
     const g = await gradeRuns(root, 'L', { rules: {}, verifiers: { ignoredInputs: { anyEvent: 'ignored' } } });
     expect(g.verifiers.map((v) => [v.seat, v.fired])).toEqual([['loud', true], ['quiet', false]]);
+  });
+
+  it('rejects path-traversal labels in gradeRuns', async () => {
+    await expect(gradeRuns(root, '../escape', { rules: {} })).rejects.toBeInstanceOf(ConfigError);
+    await expect(gradeRuns(root, 'a/b', { rules: {} })).rejects.toBeInstanceOf(ConfigError);
   });
 });
 

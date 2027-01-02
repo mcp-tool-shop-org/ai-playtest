@@ -11,6 +11,7 @@
 
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
+import { assertSafeSegment } from './config.js';
 import type { PanelVerdict } from './panel.js';
 import { isIgnored, type VerifierReport } from './verifiers.js';
 import { readProbability, type ScorerResult } from './scorers.js';
@@ -71,9 +72,10 @@ type SeatMeta = { seat?: { id?: string }; panel?: PanelVerdict | null; scores?: 
 
 /** Grade every seat under each <root>/<variant>/<label>/<seat>/ that has meta.json and a truth log. */
 export async function gradeRuns(root: string, label: string, key: AnswerKey): Promise<Graded> {
+  const safeLabel = assertSafeSegment(label, 'label');
   const out: Graded = { cells: [], verifiers: [], seats: 0, skipped: [] };
   for (const variantDir of (await readdir(root)).sort()) {
-    const runDir = join(root, variantDir, label);
+    const runDir = join(root, variantDir, safeLabel);
     if (!(await isDir(runDir))) continue;
     for (const seatDir of (await readdir(runDir)).sort()) {
       const dir = join(runDir, seatDir);

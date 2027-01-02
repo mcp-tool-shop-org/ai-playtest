@@ -2,7 +2,8 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtemp, rm, mkdir, writeFile, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { loadProfile, saveProfile, writeProfileReport, personaLabel } from './profile-report.js';
+import { loadProfile, saveProfile, writeProfileReport, personaLabel, profilePath } from './profile-report.js';
+import { ConfigError } from './config.js';
 import { resolveProfile } from './personas.js';
 import { ReportError } from './report.js';
 
@@ -34,5 +35,15 @@ describe('profile report on disk', () => {
     expect(v).toEqual({ control: ['baseline', 0], reader: ['no-signal', 1], tinkerer: ['no-signal', 0] });
     expect(await readFile(path, 'utf8')).toContain('0 of 2 personas played distinctly');
     expect(JSON.parse(await readFile(join(runs, 'L', 'PERSONAS.json'), 'utf8')).kind).toBe('persona-profile');
+  });
+
+  it('rejects path-traversal labels and persona ids before touching the filesystem', async () => {
+    const p = resolveProfile({ profile: 'player', only: ['reader'] });
+    expect(() => personaLabel('../escape', 'reader')).toThrow(ConfigError);
+    expect(() => personaLabel('L', '../reader')).toThrow(ConfigError);
+    expect(() => profilePath(runs, '../escape')).toThrow(ConfigError);
+    await expect(saveProfile(runs, '../escape', p)).rejects.toBeInstanceOf(ConfigError);
+    await expect(loadProfile(runs, '../escape')).rejects.toBeInstanceOf(ConfigError);
+    await expect(writeProfileReport('G', runs, '../escape', p)).rejects.toBeInstanceOf(ConfigError);
   });
 });

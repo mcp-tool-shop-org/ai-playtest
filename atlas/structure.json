@@ -13,7 +13,7 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "ccf280ce979e5b0da7c6709bef91c9116449d3b8aadbbcf79c707a9afbd31eee",
+          "hash": "1aad4223142388725b4cdcf3b8d1c89aa7fbd3e5a36a104069c92424513e1c60",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -491,7 +491,7 @@
           "path": "site/src/styles/global.css"
         },
         {
-          "hash": "b17173f07c0db8b532533b5de48035355a12d9582f0918d75b12214b07d53a17",
+          "hash": "b50bfd1aca8c1ecc193d9232cd2933cd92474c2647bd05138ced2197be1c1d66",
           "path": "site/src/styles/starlight-custom.css"
         },
         {
@@ -531,26 +531,28 @@
             {
               "in": "parseTruthLog",
               "kind": "catch",
-              "line": 40
+              "line": 41
             },
             {
               "in": "gradeRuns",
               "kind": "catch",
-              "line": 86
+              "line": 88
             },
             {
               "in": "isDir",
               "kind": "catch",
-              "line": 123
+              "line": 125
             }
           ],
-          "hash": "beef78ea84321750cabc11dfbad4c86d4536446f5e64dd2c6466114a1abd13ce",
+          "hash": "033b9148d39a801eeceda28bf4b9c8f6dfaf4a54e468427894a44978caaef7ff",
           "importOrder": [
+            "src/config.ts",
             "src/panel.ts",
             "src/verifiers.ts",
             "src/scorers.ts"
           ],
           "importsFiles": [
+            "src/config.ts",
             "src/panel.ts",
             "src/scorers.ts",
             "src/verifiers.ts"
@@ -558,7 +560,7 @@
           "path": "src/calibration.ts"
         },
         {
-          "hash": "87c71fdffc11a8129c21dcbc67cc54107be5fffc5891daf2c7fc92a16071b65e",
+          "hash": "20fb24cff4a1c68ab4de278c3470a8ef91889f3ad20225facab05660d8cff422",
           "importNames": [
             {
               "form": "import",
@@ -589,7 +591,9 @@
             }
           ],
           "importsFiles": [
-            "src/cli.ts"
+            "src/cli.ts",
+            "src/config.ts",
+            "src/report.ts"
           ],
           "packages": [
             {
@@ -601,7 +605,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "cde4581c6609c6d76a9dbc33e8451e79d78bf473767cc267b5fe0416d040fd9c",
+          "hash": "57ba19dd7e08dce9a10e729e9dc6224f9a810d06e74ed1da8a9f39dd3d812041",
           "importNames": [
             {
               "form": "import",
@@ -647,47 +651,52 @@
           ],
           "failurePaths": [
             {
+              "in": "validateLabel",
+              "kind": "catch",
+              "line": 246
+            },
+            {
               "in": "main",
               "kind": "catch",
-              "line": 269
+              "line": 277
             },
             {
               "in": "main",
               "kind": "throw",
-              "line": 271
+              "line": 279
             },
             {
               "in": "main",
               "kind": "catch",
-              "line": 315
+              "line": 325
             },
             {
               "in": "main",
               "kind": "catch",
-              "line": 341
+              "line": 354
             },
             {
               "in": "main",
               "kind": "catch",
-              "line": 381
+              "line": 394
             },
             {
               "in": "main",
               "kind": "catch",
-              "line": 404
+              "line": 417
             },
             {
               "in": "main",
               "kind": "catch",
-              "line": 517
+              "line": 530
             },
             {
               "in": "runningAsCli",
               "kind": "catch",
-              "line": 527
+              "line": 540
             }
           ],
-          "hash": "6b5075eccc866ea97928a10214e225890f3b896bc490b4d93e0127dee76370b0",
+          "hash": "6d15c36e48cbc14fb0cacbbce404abbbef8a74ce780b43b69d6bd82a87920f29",
           "importsFiles": [
             "src/config.ts",
             "src/decisions.ts",
@@ -786,6 +795,21 @@
             {
               "calls": [
                 {
+                  "line": 245,
+                  "name": "assertSafeSegment",
+                  "target": {
+                    "file": "src/config.ts"
+                  }
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "validateLabel"
+            },
+            {
+              "calls": [
+                {
                   "line": 42,
                   "name": "PROFILES",
                   "passed": true,
@@ -797,7 +821,7 @@
                 {
                   "inner": [
                     {
-                      "line": 443,
+                      "line": 453,
                       "name": "isCloudTag",
                       "target": {
                         "file": "src/ollama.ts"
@@ -805,7 +829,7 @@
                       "via": "validateSeats"
                     },
                     {
-                      "line": 625,
+                      "line": 636,
                       "name": "resolveProfile",
                       "target": {
                         "file": "src/personas.ts"
@@ -813,7 +837,7 @@
                       "via": "validatePersonas"
                     }
                   ],
-                  "line": 262,
+                  "line": 270,
                   "name": "loadConfig",
                   "target": {
                     "file": "src/config.ts"
@@ -822,7 +846,7 @@
                 {
                   "inner": [
                     {
-                      "line": 443,
+                      "line": 453,
                       "name": "isCloudTag",
                       "target": {
                         "file": "src/ollama.ts"
@@ -830,14 +854,14 @@
                       "via": "validateSeats"
                     }
                   ],
-                  "line": 266,
+                  "line": 274,
                   "name": "loadSeatsFile",
                   "target": {
                     "file": "src/config.ts"
                   }
                 },
                 {
-                  "line": 274,
+                  "line": 282,
                   "name": "lintCriteria",
                   "target": {
                     "file": "src/config.ts"
@@ -845,7 +869,16 @@
                 },
                 {
                   "branch": "verb === 'diff'",
-                  "line": 300,
+                  "line": 245,
+                  "name": "assertSafeSegment",
+                  "target": {
+                    "file": "src/config.ts"
+                  },
+                  "via": "validateLabel"
+                },
+                {
+                  "branch": "verb === 'diff'",
+                  "line": 310,
                   "name": "parseAcceptances",
                   "target": {
                     "file": "src/diff.ts"
@@ -855,14 +888,14 @@
                   "branch": "verb === 'diff'",
                   "inner": [
                     {
-                      "line": 189,
+                      "line": 193,
                       "name": "readRun",
                       "target": {
                         "file": "src/report.ts"
                       }
                     },
                     {
-                      "line": 72,
+                      "line": 73,
                       "name": "isEmptyDegradedPanel",
                       "target": {
                         "file": "src/report.ts"
@@ -870,7 +903,15 @@
                       "via": "verdictFor"
                     },
                     {
-                      "line": 146,
+                      "line": 137,
+                      "name": "isSafeSegment",
+                      "target": {
+                        "file": "src/config.ts"
+                      },
+                      "via": "reproFor"
+                    },
+                    {
+                      "line": 150,
                       "name": "isHarnessReason",
                       "target": {
                         "file": "src/coverage.ts"
@@ -878,7 +919,7 @@
                       "via": "reproFor"
                     },
                     {
-                      "line": 173,
+                      "line": 177,
                       "name": "readProbability",
                       "target": {
                         "file": "src/scorers.ts"
@@ -886,7 +927,7 @@
                       "via": "scorerNote"
                     },
                     {
-                      "line": 80,
+                      "line": 81,
                       "name": "isEmptyDegradedPanel",
                       "target": {
                         "file": "src/report.ts"
@@ -894,7 +935,7 @@
                       "via": "aliveOf"
                     },
                     {
-                      "line": 87,
+                      "line": 88,
                       "name": "isIgnored",
                       "passed": true,
                       "target": {
@@ -903,7 +944,7 @@
                       "via": "ignoredShare"
                     }
                   ],
-                  "line": 302,
+                  "line": 312,
                   "name": "diffRuns",
                   "target": {
                     "file": "src/diff.ts"
@@ -911,7 +952,7 @@
                 },
                 {
                   "branch": "verb === 'diff'",
-                  "line": 303,
+                  "line": 313,
                   "name": "renderDiff",
                   "target": {
                     "file": "src/diff.ts"
@@ -919,7 +960,7 @@
                 },
                 {
                   "branch": "verb === 'diff'",
-                  "line": 313,
+                  "line": 323,
                   "name": "openFindings",
                   "target": {
                     "file": "src/diff.ts"
@@ -927,7 +968,7 @@
                 },
                 {
                   "branch": "verb === 'score'",
-                  "line": 331,
+                  "line": 344,
                   "name": "createDecisionsClient",
                   "target": {
                     "file": "src/decisions.ts"
@@ -951,7 +992,7 @@
                       }
                     }
                   ],
-                  "line": 331,
+                  "line": 344,
                   "name": "rescoreRun",
                   "target": {
                     "file": "src/rescore.ts"
@@ -961,6 +1002,14 @@
                   "branch": "verb === 'score'",
                   "inner": [
                     {
+                      "line": 105,
+                      "name": "isSafeSegment",
+                      "target": {
+                        "file": "src/config.ts"
+                      },
+                      "via": "readRun"
+                    },
+                    {
                       "line": 228,
                       "name": "readProbability",
                       "target": {
@@ -1002,7 +1051,7 @@
                       "via": "renderReport"
                     }
                   ],
-                  "line": 339,
+                  "line": 352,
                   "name": "writeReport",
                   "target": {
                     "file": "src/report.ts"
@@ -1010,7 +1059,17 @@
                 },
                 {
                   "branch": "verb === 'report'",
-                  "line": 355,
+                  "inner": [
+                    {
+                      "line": 21,
+                      "name": "assertSafeSegment",
+                      "target": {
+                        "file": "src/config.ts"
+                      },
+                      "via": "profilePath"
+                    }
+                  ],
+                  "line": 368,
                   "name": "loadProfile",
                   "target": {
                     "file": "src/profile-report.ts"
@@ -1020,7 +1079,14 @@
                   "branch": "saved",
                   "inner": [
                     {
-                      "line": 39,
+                      "line": 57,
+                      "name": "assertSafeSegment",
+                      "target": {
+                        "file": "src/config.ts"
+                      }
+                    },
+                    {
+                      "line": 42,
                       "name": "readRun",
                       "target": {
                         "file": "src/report.ts"
@@ -1028,7 +1094,15 @@
                       "via": "tracesFor"
                     },
                     {
-                      "line": 43,
+                      "line": 45,
+                      "name": "isSafeSegment",
+                      "target": {
+                        "file": "src/config.ts"
+                      },
+                      "via": "tracesFor"
+                    },
+                    {
+                      "line": 47,
                       "name": "transcriptInputs",
                       "target": {
                         "file": "src/diff.ts"
@@ -1036,21 +1110,21 @@
                       "via": "tracesFor"
                     },
                     {
-                      "line": 54,
+                      "line": 60,
                       "name": "judgeProfile",
                       "target": {
                         "file": "src/personas.ts"
                       }
                     },
                     {
-                      "line": 58,
+                      "line": 64,
                       "name": "renderProfile",
                       "target": {
                         "file": "src/personas.ts"
                       }
                     }
                   ],
-                  "line": 357,
+                  "line": 370,
                   "name": "writeProfileReport",
                   "target": {
                     "file": "src/profile-report.ts"
@@ -1058,7 +1132,16 @@
                 },
                 {
                   "branch": "verb === 'report'",
-                  "line": 362,
+                  "inner": [
+                    {
+                      "line": 599,
+                      "name": "assertSafeSegment",
+                      "target": {
+                        "file": "src/config.ts"
+                      }
+                    }
+                  ],
+                  "line": 375,
                   "name": "listRunSiblings",
                   "target": {
                     "file": "src/report.ts"
@@ -1066,7 +1149,7 @@
                 },
                 {
                   "branch": "verb === 'report'",
-                  "line": 363,
+                  "line": 376,
                   "name": "isAggregateDir",
                   "target": {
                     "file": "src/report.ts"
@@ -1074,7 +1157,16 @@
                 },
                 {
                   "branch": "verb === 'report'",
-                  "line": 369,
+                  "inner": [
+                    {
+                      "line": 105,
+                      "name": "isSafeSegment",
+                      "target": {
+                        "file": "src/config.ts"
+                      }
+                    }
+                  ],
+                  "line": 382,
                   "name": "readRun",
                   "target": {
                     "file": "src/report.ts"
@@ -1084,7 +1176,22 @@
                   "branch": "rebuildFromSiblings",
                   "inner": [
                     {
-                      "line": 743,
+                      "line": 721,
+                      "name": "assertSafeSegment",
+                      "target": {
+                        "file": "src/config.ts"
+                      }
+                    },
+                    {
+                      "line": 105,
+                      "name": "isSafeSegment",
+                      "target": {
+                        "file": "src/config.ts"
+                      },
+                      "via": "readRun"
+                    },
+                    {
+                      "line": 746,
                       "name": "summarizeRuns",
                       "target": {
                         "file": "src/stats.ts"
@@ -1092,7 +1199,7 @@
                       "via": "renderAggregateReport"
                     }
                   ],
-                  "line": 373,
+                  "line": 386,
                   "name": "writeAggregateFromRuns",
                   "target": {
                     "file": "src/report.ts"
@@ -1101,6 +1208,14 @@
                 {
                   "branch": "verb === 'report'",
                   "inner": [
+                    {
+                      "line": 105,
+                      "name": "isSafeSegment",
+                      "target": {
+                        "file": "src/config.ts"
+                      },
+                      "via": "readRun"
+                    },
                     {
                       "line": 228,
                       "name": "readProbability",
@@ -1143,14 +1258,14 @@
                       "via": "renderReport"
                     }
                   ],
-                  "line": 379,
+                  "line": 392,
                   "name": "writeReport",
                   "target": {
                     "file": "src/report.ts"
                   }
                 },
                 {
-                  "line": 399,
+                  "line": 412,
                   "name": "resolveProfile",
                   "target": {
                     "file": "src/personas.ts"
@@ -1166,38 +1281,31 @@
                       }
                     }
                   ],
-                  "line": 409,
+                  "line": 422,
                   "name": "providersInUse",
                   "target": {
                     "file": "src/providers.ts"
                   }
                 },
                 {
-                  "line": 418,
+                  "line": 431,
                   "name": "createOpenRouterClient",
                   "target": {
                     "file": "src/openrouter.ts"
                   }
                 },
                 {
-                  "line": 419,
+                  "line": 432,
                   "name": "createOllamaClient",
                   "target": {
                     "file": "src/ollama.ts"
                   }
                 },
                 {
-                  "line": 417,
+                  "line": 430,
                   "name": "createRoutedClient",
                   "target": {
                     "file": "src/providers.ts"
-                  }
-                },
-                {
-                  "line": 421,
-                  "name": "createDecisionsClient",
-                  "target": {
-                    "file": "src/decisions.ts"
                   }
                 }
               ],
@@ -1213,6 +1321,7 @@
           "entry": "readOwnVersion",
           "entryRule": 1,
           "exports": [
+            "assertSafeSegment",
             "isSafeSegment",
             "lintCriteria",
             "loadConfig",
@@ -1232,59 +1341,54 @@
               "line": 23
             },
             {
+              "in": "assertSafeSegment",
+              "kind": "throw",
+              "line": 191
+            },
+            {
               "in": "rejectUnknown",
               "kind": "throw",
-              "line": 198
+              "line": 208
             },
             {
               "in": "asPositiveInt",
               "kind": "throw",
-              "line": 207
+              "line": 217
             },
             {
               "in": "asNonNegInt",
               "kind": "throw",
-              "line": 215
+              "line": 225
             },
             {
               "in": "asFiniteNumber",
               "kind": "throw",
-              "line": 223
+              "line": 233
             },
             {
               "in": "asStringArray",
               "kind": "throw",
-              "line": 231
+              "line": 241
             },
             {
               "in": "asRecord",
               "kind": "throw",
-              "line": 238
+              "line": 248
             },
             {
               "in": "resolveEnv",
               "kind": "throw",
-              "line": 249
+              "line": 259
             },
             {
               "in": "validateDriver",
               "kind": "throw",
-              "line": 265
+              "line": 275
             },
             {
               "in": "validateDriver",
               "kind": "throw",
-              "line": 271
-            },
-            {
-              "in": "validateDriver",
-              "kind": "throw",
-              "line": 288
-            },
-            {
-              "in": "validateDriver",
-              "kind": "throw",
-              "line": 293
+              "line": 281
             },
             {
               "in": "validateDriver",
@@ -1294,17 +1398,22 @@
             {
               "in": "validateDriver",
               "kind": "throw",
-              "line": 301
+              "line": 303
             },
             {
               "in": "validateDriver",
               "kind": "throw",
-              "line": 317
+              "line": 308
             },
             {
               "in": "validateDriver",
               "kind": "throw",
-              "line": 320
+              "line": 311
+            },
+            {
+              "in": "validateDriver",
+              "kind": "throw",
+              "line": 327
             },
             {
               "in": "validateDriver",
@@ -1312,19 +1421,9 @@
               "line": 330
             },
             {
-              "in": "validateScorers",
+              "in": "validateDriver",
               "kind": "throw",
-              "line": 344
-            },
-            {
-              "in": "validateScorers",
-              "kind": "throw",
-              "line": 347
-            },
-            {
-              "in": "validateScorers",
-              "kind": "throw",
-              "line": 350
+              "line": 340
             },
             {
               "in": "validateScorers",
@@ -1334,102 +1433,102 @@
             {
               "in": "validateScorers",
               "kind": "throw",
-              "line": 355
+              "line": 357
             },
             {
               "in": "validateScorers",
               "kind": "throw",
-              "line": 361
+              "line": 360
+            },
+            {
+              "in": "validateScorers",
+              "kind": "throw",
+              "line": 364
+            },
+            {
+              "in": "validateScorers",
+              "kind": "throw",
+              "line": 365
+            },
+            {
+              "in": "validateScorers",
+              "kind": "throw",
+              "line": 371
             },
             {
               "in": "readSchemaVersion",
               "kind": "throw",
-              "line": 382
+              "line": 392
             },
             {
               "in": "validateSeats",
               "kind": "throw",
-              "line": 412
+              "line": 422
             },
             {
               "in": "validateSeats",
               "kind": "throw",
-              "line": 418
+              "line": 428
             },
             {
               "in": "validateSeats",
               "kind": "throw",
-              "line": 424
+              "line": 434
             },
             {
               "in": "validateSeats",
               "kind": "throw",
-              "line": 426
+              "line": 436
             },
             {
               "in": "validateSeats",
               "kind": "throw",
-              "line": 432
+              "line": 442
             },
             {
               "in": "validateSeats",
               "kind": "throw",
-              "line": 437
+              "line": 447
             },
             {
               "in": "validateSeats",
               "kind": "throw",
-              "line": 438
+              "line": 448
             },
             {
               "in": "validateSeats",
               "kind": "throw",
-              "line": 441
+              "line": 451
             },
             {
               "in": "validateSeats",
               "kind": "throw",
-              "line": 444
+              "line": 454
             },
             {
               "in": "validateSeats",
-              "kind": "throw",
-              "line": 450
-            },
-            {
-              "in": "validateConfig",
               "kind": "throw",
               "line": 460
             },
             {
               "in": "validateConfig",
               "kind": "throw",
-              "line": 465
+              "line": 470
             },
             {
               "in": "validateConfig",
               "kind": "throw",
-              "line": 469
+              "line": 475
             },
             {
               "in": "validateConfig",
               "kind": "throw",
-              "line": 480
+              "line": 479
             },
             {
               "in": "validateConfig",
               "kind": "throw",
-              "line": 482
-            },
-            {
-              "in": "validateConfig",
-              "kind": "throw",
-              "line": 487
-            },
-            {
-              "in": "validateConfig",
-              "kind": "throw",
-              "line": 491
+              "line": 490
             },
             {
               "in": "validateConfig",
@@ -1444,82 +1543,87 @@
             {
               "in": "validateConfig",
               "kind": "throw",
+              "line": 501
+            },
+            {
+              "in": "validateConfig",
+              "kind": "throw",
               "line": 502
             },
             {
               "in": "validateConfig",
               "kind": "throw",
-              "line": 503
+              "line": 507
+            },
+            {
+              "in": "validateConfig",
+              "kind": "throw",
+              "line": 512
+            },
+            {
+              "in": "validateConfig",
+              "kind": "throw",
+              "line": 513
             },
             {
               "in": "validateConfig",
               "kind": "catch",
-              "line": 508
+              "line": 518
             },
             {
               "in": "validateConfig",
               "kind": "throw",
-              "line": 508
+              "line": 518
             },
             {
               "in": "validateConfig",
               "kind": "throw",
-              "line": 511
+              "line": 521
             },
             {
               "in": "validateConfig",
               "kind": "throw",
-              "line": 516
+              "line": 526
             },
             {
               "in": "validateConfig",
               "kind": "throw",
-              "line": 520
+              "line": 530
             },
             {
               "in": "validateConfig",
               "kind": "catch",
-              "line": 522
+              "line": 532
             },
             {
               "in": "validateConfig",
               "kind": "throw",
-              "line": 522
+              "line": 532
             },
             {
               "in": "validateConfig",
               "kind": "throw",
-              "line": 525
+              "line": 535
             },
             {
               "in": "validateConfig",
               "kind": "throw",
-              "line": 528
+              "line": 538
             },
             {
               "in": "validateConfig",
               "kind": "throw",
-              "line": 534
+              "line": 544
             },
             {
               "in": "validateConfig",
               "kind": "throw",
-              "line": 539
+              "line": 549
             },
             {
               "in": "validatePersonas",
               "kind": "throw",
-              "line": 581
-            },
-            {
-              "in": "validatePersonas",
-              "kind": "throw",
-              "line": 586
-            },
-            {
-              "in": "validatePersonas",
-              "kind": "throw",
-              "line": 590
+              "line": 591
             },
             {
               "in": "validatePersonas",
@@ -1529,95 +1633,105 @@
             {
               "in": "validatePersonas",
               "kind": "throw",
-              "line": 599
+              "line": 600
             },
             {
               "in": "validatePersonas",
               "kind": "throw",
-              "line": 608
+              "line": 606
             },
             {
               "in": "validatePersonas",
               "kind": "throw",
-              "line": 614
+              "line": 610
             },
             {
               "in": "validatePersonas",
               "kind": "throw",
-              "line": 621
+              "line": 619
+            },
+            {
+              "in": "validatePersonas",
+              "kind": "throw",
+              "line": 625
+            },
+            {
+              "in": "validatePersonas",
+              "kind": "throw",
+              "line": 632
             },
             {
               "in": "validatePersonas",
               "kind": "catch",
-              "line": 626
+              "line": 637
             },
             {
               "in": "validatePersonas",
               "kind": "throw",
-              "line": 627
+              "line": 638
             },
             {
               "in": "validatePersonas",
               "kind": "throw",
-              "line": 628
+              "line": 639
             },
             {
               "in": "validateVerifiers",
               "kind": "throw",
-              "line": 648
+              "line": 659
             },
             {
               "in": "validateVerifiers",
               "kind": "catch",
-              "line": 654
+              "line": 665
             },
             {
               "in": "validateVerifiers",
               "kind": "throw",
-              "line": 654
+              "line": 665
             },
             {
               "in": "loadConfig",
               "kind": "catch",
-              "line": 675
+              "line": 686
             },
             {
               "in": "loadConfig",
               "kind": "throw",
-              "line": 676
+              "line": 687
             },
             {
               "in": "loadConfig",
               "kind": "catch",
-              "line": 681
+              "line": 692
             },
             {
               "in": "loadConfig",
               "kind": "throw",
-              "line": 682
+              "line": 693
             },
             {
               "in": "loadSeatsFile",
               "kind": "catch",
-              "line": 696
+              "line": 707
             },
             {
               "in": "loadSeatsFile",
               "kind": "throw",
-              "line": 697
+              "line": 708
             },
             {
               "in": "loadSeatsFile",
               "kind": "catch",
-              "line": 702
+              "line": 713
             },
             {
               "in": "loadSeatsFile",
               "kind": "throw",
-              "line": 703
+              "line": 714
             }
           ],
-          "hash": "93f895438917cdbea525f06ed5a6594993f890b9251a20464929132e1d3f079e",
+          "hash": "93964f7ebefaa5ac5c1c902bcd8f26f7a8e4264d1ee5dba24d20d546758eef31",
           "importOrder": [
             "src/verifiers.ts",
             "src/ollama.ts",
@@ -1635,7 +1749,7 @@
             {
               "calls": [
                 {
-                  "line": 443,
+                  "line": 453,
                   "name": "isCloudTag",
                   "target": {
                     "file": "src/ollama.ts"
@@ -1650,7 +1764,7 @@
             {
               "calls": [
                 {
-                  "line": 443,
+                  "line": 453,
                   "name": "isCloudTag",
                   "target": {
                     "file": "src/ollama.ts"
@@ -1658,7 +1772,7 @@
                   "via": "validateSeats"
                 },
                 {
-                  "line": 625,
+                  "line": 636,
                   "name": "resolveProfile",
                   "target": {
                     "file": "src/personas.ts"
@@ -1674,7 +1788,7 @@
             {
               "calls": [
                 {
-                  "line": 625,
+                  "line": 636,
                   "name": "resolveProfile",
                   "target": {
                     "file": "src/personas.ts"
@@ -1689,7 +1803,7 @@
             {
               "calls": [
                 {
-                  "line": 443,
+                  "line": 453,
                   "name": "isCloudTag",
                   "target": {
                     "file": "src/ollama.ts"
@@ -1697,7 +1811,7 @@
                   "via": "validateSeats"
                 },
                 {
-                  "line": 625,
+                  "line": 636,
                   "name": "resolveProfile",
                   "target": {
                     "file": "src/personas.ts"
@@ -1713,7 +1827,7 @@
             {
               "calls": [
                 {
-                  "line": 443,
+                  "line": 453,
                   "name": "isCloudTag",
                   "target": {
                     "file": "src/ollama.ts"
@@ -2059,27 +2173,22 @@
             {
               "in": "reproFor",
               "kind": "catch",
-              "line": 140
+              "line": 143
             },
             {
               "in": "diffRuns",
               "kind": "throw",
-              "line": 191
+              "line": 195
             },
             {
               "in": "diffRuns",
               "kind": "throw",
-              "line": 192
+              "line": 196
             },
             {
               "in": "parseAcceptances",
               "kind": "catch",
-              "line": 346
-            },
-            {
-              "in": "parseAcceptances",
-              "kind": "throw",
-              "line": 347
+              "line": 350
             },
             {
               "in": "parseAcceptances",
@@ -2094,21 +2203,27 @@
             {
               "in": "parseAcceptances",
               "kind": "throw",
-              "line": 358
-            },
-            {
-              "in": "parseAcceptances",
-              "kind": "throw",
-              "line": 360
+              "line": 359
             },
             {
               "in": "parseAcceptances",
               "kind": "throw",
               "line": 362
+            },
+            {
+              "in": "parseAcceptances",
+              "kind": "throw",
+              "line": 364
+            },
+            {
+              "in": "parseAcceptances",
+              "kind": "throw",
+              "line": 366
             }
           ],
-          "hash": "08a28305cafbf4451ff979b6459d5586bc3785064aeb8f62625db6c5e22932ea",
+          "hash": "d71f3fd6f73d9ab1fd942184ad34aa51760241ed324138b91b472a4ac8e5c71b",
           "importsFiles": [
+            "src/config.ts",
             "src/coverage.ts",
             "src/report.ts",
             "src/scorers.ts",
@@ -2119,7 +2234,7 @@
             {
               "calls": [
                 {
-                  "line": 72,
+                  "line": 73,
                   "name": "isEmptyDegradedPanel",
                   "target": {
                     "file": "src/report.ts"
@@ -2134,7 +2249,7 @@
             {
               "calls": [
                 {
-                  "line": 80,
+                  "line": 81,
                   "name": "isEmptyDegradedPanel",
                   "target": {
                     "file": "src/report.ts"
@@ -2149,7 +2264,7 @@
             {
               "calls": [
                 {
-                  "line": 87,
+                  "line": 88,
                   "name": "isIgnored",
                   "passed": true,
                   "target": {
@@ -2165,7 +2280,7 @@
             {
               "calls": [
                 {
-                  "line": 132,
+                  "line": 133,
                   "name": "isHarnessReason",
                   "target": {
                     "file": "src/coverage.ts"
@@ -2180,7 +2295,14 @@
             {
               "calls": [
                 {
-                  "line": 146,
+                  "line": 137,
+                  "name": "isSafeSegment",
+                  "target": {
+                    "file": "src/config.ts"
+                  }
+                },
+                {
+                  "line": 150,
                   "name": "isHarnessReason",
                   "target": {
                     "file": "src/coverage.ts"
@@ -2195,7 +2317,7 @@
             {
               "calls": [
                 {
-                  "line": 173,
+                  "line": 177,
                   "name": "readProbability",
                   "target": {
                     "file": "src/scorers.ts"
@@ -2210,14 +2332,14 @@
             {
               "calls": [
                 {
-                  "line": 189,
+                  "line": 193,
                   "name": "readRun",
                   "target": {
                     "file": "src/report.ts"
                   }
                 },
                 {
-                  "line": 72,
+                  "line": 73,
                   "name": "isEmptyDegradedPanel",
                   "target": {
                     "file": "src/report.ts"
@@ -2225,7 +2347,15 @@
                   "via": "verdictFor"
                 },
                 {
-                  "line": 146,
+                  "line": 137,
+                  "name": "isSafeSegment",
+                  "target": {
+                    "file": "src/config.ts"
+                  },
+                  "via": "reproFor"
+                },
+                {
+                  "line": 150,
                   "name": "isHarnessReason",
                   "target": {
                     "file": "src/coverage.ts"
@@ -2233,7 +2363,7 @@
                   "via": "reproFor"
                 },
                 {
-                  "line": 173,
+                  "line": 177,
                   "name": "readProbability",
                   "target": {
                     "file": "src/scorers.ts"
@@ -2241,7 +2371,7 @@
                   "via": "scorerNote"
                 },
                 {
-                  "line": 80,
+                  "line": 81,
                   "name": "isEmptyDegradedPanel",
                   "target": {
                     "file": "src/report.ts"
@@ -2249,7 +2379,7 @@
                   "via": "aliveOf"
                 },
                 {
-                  "line": 87,
+                  "line": 88,
                   "name": "isIgnored",
                   "passed": true,
                   "target": {
@@ -2333,7 +2463,7 @@
           "path": "src/driver.ts"
         },
         {
-          "hash": "a609ed7542bb5c4e36830c5891b0c22f91e6baf6a7f616cd74a9125c29b496c6",
+          "hash": "9ba9587d23da07c69c4729e3ebd368f3139362a5d6e86862e51f162043e6ece1",
           "importOrder": [
             "src/config.ts",
             "src/openrouter.ts",
@@ -2919,7 +3049,7 @@
           "path": "src/player.ts"
         },
         {
-          "hash": "fe00c40fad94f8b5d9544bc084e524298ff0648f12110cd83a312e43d412b62c",
+          "hash": "a5e8fbb3873f38753ab704dc276fae361d3abf4ec41bfd68a730325787efbc91",
           "importNames": [
             {
               "form": "import",
@@ -2948,10 +3078,12 @@
           ],
           "importOrder": [
             "src/profile-report.ts",
+            "src/config.ts",
             "src/personas.ts",
             "src/report.ts"
           ],
           "importsFiles": [
+            "src/config.ts",
             "src/personas.ts",
             "src/profile-report.ts",
             "src/report.ts"
@@ -2979,21 +3111,22 @@
             {
               "in": "loadProfile",
               "kind": "catch",
-              "line": 32
+              "line": 35
             },
             {
               "in": "loadProfile",
               "kind": "throw",
-              "line": 33
+              "line": 36
             },
             {
               "in": "tracesFor",
               "kind": "catch",
-              "line": 44
+              "line": 48
             }
           ],
-          "hash": "7872cd5d5e53caa5cca0cd59d4180fc4370987cded8a30f06906ab5734a39486",
+          "hash": "9a16a737dbdedcea8f3d0e887612d7c10f4c7f0ec3a65405cba195ab05a0e2ee",
           "importsFiles": [
+            "src/config.ts",
             "src/diff.ts",
             "src/personas.ts",
             "src/report.ts"
@@ -3003,14 +3136,82 @@
             {
               "calls": [
                 {
-                  "line": 39,
+                  "line": 18,
+                  "name": "assertSafeSegment",
+                  "target": {
+                    "file": "src/config.ts"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "personaLabel"
+            },
+            {
+              "calls": [
+                {
+                  "line": 21,
+                  "name": "assertSafeSegment",
+                  "target": {
+                    "file": "src/config.ts"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "profilePath"
+            },
+            {
+              "calls": [
+                {
+                  "line": 25,
+                  "name": "assertSafeSegment",
+                  "target": {
+                    "file": "src/config.ts"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "saveProfile"
+            },
+            {
+              "calls": [
+                {
+                  "line": 21,
+                  "name": "assertSafeSegment",
+                  "target": {
+                    "file": "src/config.ts"
+                  },
+                  "via": "profilePath"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "loadProfile"
+            },
+            {
+              "calls": [
+                {
+                  "line": 42,
                   "name": "readRun",
                   "target": {
                     "file": "src/report.ts"
                   }
                 },
                 {
-                  "line": 43,
+                  "line": 45,
+                  "name": "isSafeSegment",
+                  "target": {
+                    "file": "src/config.ts"
+                  }
+                },
+                {
+                  "line": 47,
                   "name": "transcriptInputs",
                   "target": {
                     "file": "src/diff.ts"
@@ -3025,7 +3226,14 @@
             {
               "calls": [
                 {
-                  "line": 39,
+                  "line": 57,
+                  "name": "assertSafeSegment",
+                  "target": {
+                    "file": "src/config.ts"
+                  }
+                },
+                {
+                  "line": 42,
                   "name": "readRun",
                   "target": {
                     "file": "src/report.ts"
@@ -3033,7 +3241,15 @@
                   "via": "tracesFor"
                 },
                 {
-                  "line": 43,
+                  "line": 45,
+                  "name": "isSafeSegment",
+                  "target": {
+                    "file": "src/config.ts"
+                  },
+                  "via": "tracesFor"
+                },
+                {
+                  "line": 47,
                   "name": "transcriptInputs",
                   "target": {
                     "file": "src/diff.ts"
@@ -3041,14 +3257,14 @@
                   "via": "tracesFor"
                 },
                 {
-                  "line": 54,
+                  "line": 60,
                   "name": "judgeProfile",
                   "target": {
                     "file": "src/personas.ts"
                   }
                 },
                 {
-                  "line": 58,
+                  "line": 64,
                   "name": "renderProfile",
                   "target": {
                     "file": "src/personas.ts"
@@ -3187,7 +3403,7 @@
           "path": "src/pty-driver.ts"
         },
         {
-          "entry": "renderReport",
+          "entry": "writeReport",
           "entryRule": 4,
           "exports": [
             "asCritique",
@@ -3248,45 +3464,45 @@
             {
               "in": "listRunSiblings",
               "kind": "catch",
-              "line": 602
+              "line": 603
             },
             {
               "in": "listRunSiblings",
               "kind": "catch",
-              "line": 610
+              "line": 611
             },
             {
               "in": "assertExistingSidecarReadable",
               "kind": "catch",
-              "line": 669
+              "line": 670
             },
             {
               "in": "assertExistingSidecarReadable",
               "kind": "throw",
-              "line": 670
+              "line": 671
             },
             {
               "in": "writeReport",
               "kind": "throw",
-              "line": 677
+              "line": 678
             },
             {
               "in": "writeReport",
               "kind": "throw",
-              "line": 687
+              "line": 688
             },
             {
               "in": "writeReport",
               "kind": "throw",
-              "line": 694
+              "line": 695
             },
             {
               "in": "writeReport",
               "kind": "throw",
-              "line": 699
+              "line": 700
             }
           ],
-          "hash": "4ef0dd6a4c4af54c9287e28a6576a07635e55c3b015bbae6bc896c4db9d5756a",
+          "hash": "a385bc9af63842a6e7ce9e54cb629bd38fba5426823fd377deddab194e03c1ed",
           "importsFiles": [
             "src/config.ts",
             "src/coverage.ts",
@@ -3298,6 +3514,21 @@
           ],
           "path": "src/report.ts",
           "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 105,
+                  "name": "isSafeSegment",
+                  "target": {
+                    "file": "src/config.ts"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "readRun"
+            },
             {
               "calls": [
                 {
@@ -3369,6 +3600,29 @@
             {
               "calls": [
                 {
+                  "line": 599,
+                  "name": "assertSafeSegment",
+                  "target": {
+                    "file": "src/config.ts"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "listRunSiblings"
+            },
+            {
+              "calls": [
+                {
+                  "line": 105,
+                  "name": "isSafeSegment",
+                  "target": {
+                    "file": "src/config.ts"
+                  },
+                  "via": "readRun"
+                },
+                {
                   "line": 228,
                   "name": "readProbability",
                   "target": {
@@ -3418,7 +3672,22 @@
             {
               "calls": [
                 {
-                  "line": 743,
+                  "line": 721,
+                  "name": "assertSafeSegment",
+                  "target": {
+                    "file": "src/config.ts"
+                  }
+                },
+                {
+                  "line": 105,
+                  "name": "isSafeSegment",
+                  "target": {
+                    "file": "src/config.ts"
+                  },
+                  "via": "readRun"
+                },
+                {
+                  "line": 746,
                   "name": "summarizeRuns",
                   "target": {
                     "file": "src/stats.ts"
@@ -3434,7 +3703,7 @@
             {
               "calls": [
                 {
-                  "line": 743,
+                  "line": 746,
                   "name": "summarizeRuns",
                   "target": {
                     "file": "src/stats.ts"
@@ -3449,7 +3718,7 @@
             {
               "calls": [
                 {
-                  "line": 743,
+                  "line": 746,
                   "name": "summarizeRuns",
                   "target": {
                     "file": "src/stats.ts"
@@ -3602,36 +3871,37 @@
         },
         {
           "exports": [
-            "launchRpcGame"
+            "launchRpcGame",
+            "waitForBridge"
           ],
           "failurePaths": [
             {
               "in": "launchRpcGame",
               "kind": "catch",
-              "line": 99
+              "line": 138
             },
             {
               "in": "launchRpcGame",
               "kind": "throw",
-              "line": 101
+              "line": 140
             },
             {
               "in": "reset",
               "kind": "throw",
-              "line": 117
+              "line": 156
             },
             {
               "in": "launchRpcGame",
               "kind": "catch",
-              "line": 132
+              "line": 171
             },
             {
               "in": "launchRpcGame",
               "kind": "throw",
-              "line": 134
+              "line": 173
             }
           ],
-          "hash": "4bd335c940b3a991bf4cbeabd95399e39117bd802ca087c0395a8735559a9e04",
+          "hash": "42f4aad5d755fdfe40796aadfbca06e8b5d0a410e276c4d0ae4b06b4c37e7b06",
           "importsFiles": [
             "src/driver.ts",
             "src/rpc-driver.ts",
@@ -3670,122 +3940,117 @@
               "line": 160
             },
             {
-              "in": "safeSegment",
-              "kind": "throw",
-              "line": 170
-            },
-            {
               "in": "createDriver",
               "kind": "throw",
-              "line": 236
+              "line": 221
             },
             {
               "in": "critiqueJuror",
               "kind": "catch",
-              "line": 254
+              "line": 239
             },
             {
               "in": "critiqueJuror",
               "kind": "catch",
-              "line": 257
+              "line": 242
             },
             {
               "in": "trySeatDir",
               "kind": "catch",
-              "line": 266
+              "line": 251
             },
             {
               "in": "runSeat",
               "kind": "catch",
-              "line": 368
-            },
-            {
-              "in": "runSeat",
-              "kind": "throw",
-              "line": 369
-            },
-            {
-              "in": "runSeat",
-              "kind": "catch",
-              "line": 427
-            },
-            {
-              "in": "runSeat",
-              "kind": "catch",
-              "line": 436
-            },
-            {
-              "in": "runSeat",
-              "kind": "catch",
-              "line": 465
-            },
-            {
-              "in": "runSeat",
-              "kind": "catch",
-              "line": 507
-            },
-            {
-              "in": "runSeat",
-              "kind": "catch",
-              "line": 513
+              "line": 353
             },
             {
               "in": "runSeat",
               "kind": "throw",
-              "line": 524
+              "line": 354
+            },
+            {
+              "in": "runSeat",
+              "kind": "catch",
+              "line": 412
+            },
+            {
+              "in": "runSeat",
+              "kind": "catch",
+              "line": 421
+            },
+            {
+              "in": "runSeat",
+              "kind": "catch",
+              "line": 450
+            },
+            {
+              "in": "runSeat",
+              "kind": "catch",
+              "line": 492
+            },
+            {
+              "in": "runSeat",
+              "kind": "catch",
+              "line": 498
             },
             {
               "in": "runSeat",
               "kind": "throw",
-              "line": 525
+              "line": 509
+            },
+            {
+              "in": "runSeat",
+              "kind": "throw",
+              "line": 510
             },
             {
               "in": "runSerialRpc",
               "kind": "catch",
-              "line": 641
+              "line": 626
             },
             {
               "in": "runSerialRpc",
               "kind": "catch",
-              "line": 648
+              "line": 633
             },
             {
               "in": "runSerialRpc",
               "kind": "catch",
-              "line": 669
+              "line": 654
             },
             {
               "in": "runSerialRpc",
               "kind": "catch",
-              "line": 681
+              "line": 666
             },
             {
               "in": "runSerialRpc",
               "kind": "catch",
-              "line": 690
+              "line": 675
             },
             {
               "in": "loadResumedSeat",
               "kind": "catch",
-              "line": 708
+              "line": 693
             },
             {
               "in": "loadResumedSeat",
               "kind": "catch",
-              "line": 714
+              "line": 699
             },
             {
               "in": "loadResumedSeat",
               "kind": "catch",
-              "line": 742
+              "line": 727
             },
             {
               "in": "runAll",
               "kind": "throw",
-              "line": 778
+              "line": 763
             }
           ],
-          "hash": "d12bfc235244ebd9eef1d4df9437cfc04c1e879f5e266463619ef114e80cbbdc",
+          "hash": "c089521bf22548a8c461224e877a6de920cc26884e369f22fd9d0e2642215315",
           "importOrder": [
             "src/config.ts",
             "src/openrouter.ts",
@@ -4146,7 +4411,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "e473abb399c85ade811bb6d752228f6bc297df44f725c8f635014156434edf7e",
+          "hash": "54478558aa789785997771acfe6afa96e941e29d96cbb05f0b6eaf171e772574",
           "importNames": [
             {
               "form": "import",
@@ -4174,7 +4439,8 @@
             }
           ],
           "importsFiles": [
-            "src/calibration.ts"
+            "src/calibration.ts",
+            "src/config.ts"
           ],
           "packages": [
             {
@@ -4491,7 +4757,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "51571e9b59b931765a2acec9c2e2e480ce9e555127dce4d1e2303961f03cac49",
+          "hash": "e1769ff41ef2e151b6b48c0903f4067648455a1b278a21d5460212cadad2f522",
           "importNames": [
             {
               "form": "import",
@@ -4517,6 +4783,7 @@
           ],
           "importOrder": [
             "src/rpc-driver.ts",
+            "src/rpc-launch.ts",
             "src/config.ts",
             "src/run.ts",
             "src/rescore.ts"
@@ -4525,6 +4792,7 @@
             "src/config.ts",
             "src/rescore.ts",
             "src/rpc-driver.ts",
+            "src/rpc-launch.ts",
             "src/run.ts"
           ],
           "packages": [
@@ -5208,18 +5476,7 @@
       ],
       "triggers": [
         {
-          "event": "pull_request",
-          "paths": [
-            ".github/workflows/**",
-            "atlas/**",
-            "codecov.yml",
-            "package-lock.json",
-            "package.json",
-            "src/**",
-            "test/**",
-            "tsconfig*.json",
-            "vitest.config.ts"
-          ]
+          "event": "pull_request"
         },
         {
           "branches": [
@@ -5517,7 +5774,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "b3f63610ddbbdcf813f3f5adedbd5387f121c0fa",
+    "commit": "e8e91d5d410d07301379da8ea0668b42e93fdbea",
     "tracked": 119
   },
   "landings": [
@@ -5915,7 +6172,10 @@
       "path": "calibration/answer-key.json"
     },
     {
-      "hash": "f121e14552a2a719ea6ca5fee88bbbc2b43981e1d5af978890b05f3296fc8763",
+      "hash": "b37bc60cea2099332ad923b4d2b9864231788dfb026c8c2a5363b4575c24c738",
+      "importsFiles": [
+        "src/index.ts"
+      ],
       "path": "calibration/calibrate.mjs"
     },
     {

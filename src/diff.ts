@@ -8,6 +8,7 @@
 
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { isSafeSegment } from './config.js';
 import { readRun, isEmptyDegradedPanel, ReportError, type SeatSummary } from './report.js';
 import { readProbability } from './scorers.js';
 import { isHarnessReason } from './coverage.js';
@@ -133,12 +134,15 @@ export function transcriptInputs(text: string): string[] {
 }
 
 async function reproFor(runDir: string, s: SeatSummary, turn: number | null, evidence: string): Promise<Repro> {
-  const transcript = join(runDir, s.seat.id, 'transcript.txt');
+  const safeId = isSafeSegment(s.seat.id);
+  const transcript = safeId ? join(runDir, s.seat.id, 'transcript.txt') : '';
   let turns: TranscriptTurn[] = [];
-  try {
-    turns = transcriptTurns(await readFile(transcript, 'utf8'));
-  } catch {
-    // A missing transcript leaves the repro without inputs; the finding still stands.
+  if (safeId) {
+    try {
+      turns = transcriptTurns(await readFile(transcript, 'utf8'));
+    } catch {
+      // A missing transcript leaves the repro without inputs; the finding still stands.
+    }
   }
   // What reached the game up to that turn: setup answers included (the repro
   // needs them), the runner's quit sequence and actions it never sent left out.

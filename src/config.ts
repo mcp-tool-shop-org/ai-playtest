@@ -186,6 +186,16 @@ export function isSafeSegment(value: string): boolean {
   return SAFE_SEGMENT.test(value) && value !== '.' && value !== '..';
 }
 
+export function assertSafeSegment(value: string, what: string): string {
+  if (!isSafeSegment(value)) {
+    throw new ConfigError(
+      `${what} "${value}" is not usable as a directory name`,
+      'use letters, digits, dot, dash or underscore only — it becomes a folder under runsDir',
+    );
+  }
+  return value;
+}
+
 function asNonEmptyString(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   const trimmed = value.trim();
@@ -594,6 +604,7 @@ export function validatePersonas(raw: unknown): PersonasConfig {
       const id = asNonEmptyString(e.id);
       const brief = asNonEmptyString(e.brief);
       if (!id || !brief) throw new ConfigError(`personas.add[${i}] needs an id and a brief`, 'a brief is a play style, never the mechanics under test');
+      assertSafeSegment(id, `personas.add[${i}] id`);
       const t = e.target as { signal?: unknown; direction?: unknown } | undefined;
       if (!t || typeof t.signal !== 'string' || (t.direction !== 'high' && t.direction !== 'low')) {
         throw new ConfigError(`personas.add[${i}] needs a target: { signal, direction: "high" | "low" }`, 'without a target there is no way to tell whether the style changed anything');
